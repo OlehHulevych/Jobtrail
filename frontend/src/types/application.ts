@@ -7,6 +7,8 @@ export interface Application {
   company: string
   position: string
   url?: string
+  description?: string
+  notes?: string
   date: string
   status: Status
 }
