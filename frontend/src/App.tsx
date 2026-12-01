@@ -2,10 +2,10 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
 import ApplicationDetailPage from './pages/ApplicationDetailPage'
 import BoardPage from './pages/BoardPage'
+import CvPage from './pages/CvPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import ProfilePage from './pages/ProfilePage'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -17,7 +17,7 @@ const router = createBrowserRouter([
       { path: '/board', element: <BoardPage /> },
       { path: '/applications/:id', element: <ApplicationDetailPage /> },
       { path: '/dashboard', element: <DashboardPage /> },
-      { path: '/profile', element: <ProfilePage /> },
+      { path: '/cv', element: <CvPage /> },
     ],
   },
 ])

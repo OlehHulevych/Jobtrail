@@ -5,7 +5,10 @@ import { Link } from 'react-router-dom'
 type BlockKey = 'analysis' | 'skills' | 'questions'
 type BlockState = 'empty' | 'loading' | 'error' | 'done'
 
-const SAMPLE_SKILLS_COUNT = 10
+// Sample value until the CV comes from the API. Set to false to see the "no CV" state.
+const HAS_CV = true
+
+const SAMPLE_CV_NAME = 'cv-frontend-2026.pdf'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -29,9 +32,9 @@ const BLOCKS: {
   {
     key: 'skills',
     title: 'Skills match',
-    desc: 'Your profile skills compared with the requirements.',
-    emptyText: 'See which required skills you have and which are missing.',
-    loadingText: `Comparing with your ${SAMPLE_SKILLS_COUNT} skills…`,
+    desc: 'Your CV compared with what this job asks for.',
+    emptyText: 'Get a match score, matched and missing skills, and what to highlight in your CV.',
+    loadingText: 'Comparing your CV with the job ad…',
   },
   {
     key: 'questions',
@@ -114,69 +117,91 @@ function Analysis() {
 
 const MATCHED = ['React', 'TypeScript', 'CSS', 'REST APIs', 'Git']
 const MISSING = ['WebSockets', 'Three.js', 'WebGL']
+const HIGHLIGHTS = [
+  'Your design-system work at Brightwave Studio — this team builds one shared UI for operators.',
+  "Any live or frequently updating data you've handled; the ad leads with real-time views.",
+  'REST API integration in your current role — move it into the first bullet.',
+  'Close work with designers; the ad asks for collaboration with design and hardware.',
+]
 
 function Skills() {
   const total = MATCHED.length + MISSING.length
-  const tag = 'inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] leading-[18px] font-medium'
+  const percent = Math.round((MATCHED.length / total) * 100)
+  const tag =
+    'inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] leading-[18px] font-medium'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6 text-sm leading-[22px]">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold">
-          {MATCHED.length} of {total} required skills matched
-        </p>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <span className="text-3xl font-semibold tabular-nums">{percent}%</span>
+          <span className="text-sm font-medium">
+            match · {MATCHED.length} of {total} required skills found in your CV
+          </span>
+        </div>
         <div
           role="img"
-          aria-label={`${MATCHED.length} of ${total} skills matched`}
+          aria-label={`${percent}% match`}
           className="h-1.5 overflow-hidden rounded-[3px] bg-muted"
         >
-          <div className="h-full bg-ink" style={{ width: `${(MATCHED.length / total) * 100}%` }} />
+          <div className="h-full bg-ink" style={{ width: `${percent}%` }} />
+        </div>
+        <p className="text-[13px] leading-[18px] text-ink-muted">
+          Compared with {SAMPLE_CV_NAME} ·{' '}
+          <Link to="/cv" className={link}>
+            View CV
+          </Link>
+        </p>
+      </div>
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
+        <div className="flex flex-col gap-2">
+          <SubHeading>Matched ({MATCHED.length})</SubHeading>
+          <ul className="flex flex-wrap gap-2">
+            {MATCHED.map((skill) => (
+              <li key={skill} className={`${tag} border border-border bg-muted text-ink`}>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12l5 5 9-10" />
+                </svg>
+                {skill}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2">
+          <SubHeading>Missing ({MISSING.length})</SubHeading>
+          <ul className="flex flex-wrap gap-2">
+            {MISSING.map((skill) => (
+              <li
+                key={skill}
+                className={`${tag} border border-dashed border-border-strong bg-surface text-ink-muted`}
+              >
+                <span aria-hidden="true">–</span>
+                {skill}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
+
       <div className="flex flex-col gap-2">
-        <SubHeading>Matched</SubHeading>
-        <ul className="flex flex-wrap gap-2">
-          {MATCHED.map((skill) => (
-            <li key={skill} className={`${tag} border border-border bg-muted text-ink`}>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12l5 5 9-10" />
-              </svg>
-              {skill}
-            </li>
+        <SubHeading>What to highlight in your CV for this job</SubHeading>
+        <ol className="flex list-decimal flex-col gap-2 pl-5">
+          {HIGHLIGHTS.map((item) => (
+            <li key={item}>{item}</li>
           ))}
-        </ul>
+        </ol>
       </div>
-      <div className="flex flex-col gap-2">
-        <SubHeading>Missing</SubHeading>
-        <ul className="flex flex-wrap gap-2">
-          {MISSING.map((skill) => (
-            <li
-              key={skill}
-              className={`${tag} border border-dashed border-border-strong bg-surface text-ink-muted`}
-            >
-              <span aria-hidden="true">–</span>
-              {skill}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="text-[13px] leading-[18px] text-ink-muted">
-        Have one of these?{' '}
-        <Link to="/profile" className={link}>
-          Add it to your skills
-        </Link>{' '}
-        and regenerate.
-      </p>
     </div>
   )
 }
@@ -191,7 +216,7 @@ function Questions() {
       <li>
         What's your experience with 3D rendering in the browser?{' '}
         <span className="text-ink-muted">
-          — a gap in your profile; prepare an honest answer.
+          — not in your CV; prepare an honest answer.
         </span>
       </li>
     </ol>
@@ -232,16 +257,17 @@ export default function AiAssistant() {
           AI assistant
         </h2>
         <p className="text-sm text-ink-muted">
-          Based on the job description and the skills in your{' '}
-          <Link to="/profile" className={link}>
-            profile
+          Based on the job description and{' '}
+          <Link to="/cv" className={link}>
+            your CV
           </Link>
           .
         </p>
       </div>
 
       {BLOCKS.map((block) => {
-        const state = states[block.key]
+        const needsCv = block.key === 'skills' && !HAS_CV
+        const state: BlockState = needsCv && states[block.key] !== 'loading' ? 'empty' : states[block.key]
         const loading = state === 'loading'
 
         return (
@@ -260,7 +286,7 @@ export default function AiAssistant() {
               </div>
               <button
                 type="button"
-                disabled={loading}
+                disabled={loading || needsCv}
                 onClick={() => generate(block.key)}
                 className={`inline-flex min-h-8 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border-control bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle max-md:min-h-11 ${focusRing}`}
               >
@@ -272,7 +298,15 @@ export default function AiAssistant() {
             <div aria-live="polite">
               {state === 'empty' && (
                 <div className="rounded-sm border border-dashed border-border-control p-4 text-sm text-ink-muted">
-                  {block.emptyText}
+                  {needsCv ? 'Upload your CV first to see how it matches this job.' : block.emptyText}
+                  {needsCv && (
+                    <>
+                      {' '}
+                      <Link to="/cv" className={link}>
+                        Go to CV
+                      </Link>
+                    </>
+                  )}
                 </div>
               )}
 
