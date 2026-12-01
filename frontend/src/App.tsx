@@ -4,10 +4,12 @@ import ApplicationDetailPage from './pages/ApplicationDetailPage'
 import BoardPage from './pages/BoardPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
 import ProfilePage from './pages/ProfilePage'
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '*', element: <NotFoundPage /> },
   {
     element: <AppLayout />,
     children: [
