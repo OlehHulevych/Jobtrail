@@ -31,6 +31,15 @@ export async function login(email: string, password: string): Promise<AuthTokens
   return data
 }
 
+export async function googleLogin(idToken: string): Promise<AuthTokens> {
+  const { data } = await apiClient.post<AuthTokens>('/api/auth/google/login', { idToken })
+  return data
+}
+
+export async function googleRegister(idToken: string): Promise<void> {
+  await apiClient.post('/api/auth/google/register', { idToken })
+}
+
 export async function register(name: string, email: string, password: string): Promise<void> {
   await apiClient.post('/api/auth/register', { name, email, password })
 }

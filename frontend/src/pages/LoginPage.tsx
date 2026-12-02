@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
-import { login, register, saveTokens } from '../api/auth'
+import { googleLogin, googleRegister, login, register, saveTokens } from '../api/auth'
+import GoogleSignInButton from '../components/GoogleSignInButton'
 import githubLogo from '../assets/github-logo.png'
-import googleLogo from '../assets/google-logo.png'
 import { useTheme } from '../hooks/useTheme'
 
 type Mode = 'login' | 'register'
@@ -24,6 +24,8 @@ function getErrorMessage(err: unknown, isRegister: boolean) {
     if (!err.response) return "Couldn't reach the server. Check your connection and try again."
     if (err.response.status === 401)
       return 'Email or password is incorrect. Try again or reset your password.'
+    if (err.response.status === 404 && !isRegister)
+      return 'No account found for this email. Create an account first.'
     if (err.response.status === 409 && isRegister)
       return 'An account with this email already exists. Log in instead.'
   }
@@ -90,6 +92,20 @@ export default function LoginPage() {
     }
   }
 
+  async function handleGoogleCredential(idToken: string) {
+    setFormError('')
+    setIsSubmitting(true)
+    try {
+      if (isRegister) await googleRegister(idToken)
+      saveTokens(await googleLogin(idToken))
+      navigate('/board')
+    } catch (err) {
+      setFormError(getErrorMessage(err, isRegister))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-8 bg-bg px-4 py-12 text-ink">
       <button
@@ -136,12 +152,12 @@ export default function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-2">
-          <Link to="/board" className={`${btn} bg-[#1a73e8] text-on-accent hover:bg-[#1765cc]`}>
-            <span className="inline-flex size-7 items-center justify-center rounded-[4px] bg-white">
-              <img src={googleLogo} alt="" className="block size-4.5" />
-            </span>
-            Continue with Google
-          </Link>
+          <GoogleSignInButton
+            mode={mode}
+            isDark={isDark}
+            onCredential={handleGoogleCredential}
+            onError={() => setFormError("Couldn't load Google sign-in. Check your connection and try again.")}
+          />
           <Link
             to="/board"
             className={`${btn} bg-[#24292f] text-on-accent hover:bg-black dark:border-border-control`}
