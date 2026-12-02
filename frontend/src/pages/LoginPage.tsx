@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { isAxiosError } from 'axios'
 import { Link, useNavigate } from 'react-router-dom'
+import { login, register, saveTokens } from '../api/auth'
 import githubLogo from '../assets/github-logo.png'
 import googleLogo from '../assets/google-logo.png'
 import { useTheme } from '../hooks/useTheme'
@@ -17,30 +19,51 @@ const inputBase =
 
 const link = `rounded-[2px] text-sm text-accent-text underline underline-offset-2 hover:text-accent-text-hover ${focusRing}`
 
+function getErrorMessage(err: unknown, isRegister: boolean) {
+  if (isAxiosError(err)) {
+    if (!err.response) return "Couldn't reach the server. Check your connection and try again."
+    if (err.response.status === 401)
+      return 'Email or password is incorrect. Try again or reset your password.'
+    if (err.response.status === 409 && isRegister)
+      return 'An account with this email already exists. Log in instead.'
+  }
+  return 'Something went wrong. Try again.'
+}
+
 export default function LoginPage() {
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
 
   const [mode, setMode] = useState<Mode>('login')
+  const [name, setName] = useState('')
+  const [nameError, setNameError] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState('')
   const [passwordError, setPasswordError] = useState('')
+  const [formError, setFormError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isRegister = mode === 'register'
 
   function switchMode() {
     setMode(isRegister ? 'login' : 'register')
+    setNameError('')
     setEmailError('')
     setPasswordError('')
+    setFormError('')
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const trimmed = email.trim()
+    const trimmedName = name.trim()
+    let nextNameError = ''
     let nextEmailError = ''
     let nextPasswordError = ''
+
+    if (isRegister && !trimmedName) nextNameError = 'Enter your name.'
 
     if (!trimmed) nextEmailError = 'Enter your email.'
     else if (!/^\S+@\S+\.\S+$/.test(trimmed))
@@ -49,11 +72,22 @@ export default function LoginPage() {
     if (!password) nextPasswordError = 'Enter your password.'
     else if (isRegister && password.length < 8) nextPasswordError = 'Use at least 8 characters.'
 
+    setNameError(nextNameError)
     setEmailError(nextEmailError)
     setPasswordError(nextPasswordError)
-    if (nextEmailError || nextPasswordError) return
+    setFormError('')
+    if (nextNameError || nextEmailError || nextPasswordError) return
 
-    navigate('/board')
+    setIsSubmitting(true)
+    try {
+      if (isRegister) await register(trimmedName, trimmed, password)
+      saveTokens(await login(trimmed, password))
+      navigate('/board')
+    } catch (err) {
+      setFormError(getErrorMessage(err, isRegister))
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -125,8 +159,43 @@ export default function LoginPage() {
           <span className="h-px flex-1 bg-border" />
         </div>
 
+        {formError && (
+          <p
+            role="alert"
+            className="rounded-sm border border-danger-text bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+          >
+            {formError}
+          </p>
+        )}
+
         <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
+            {isRegister && (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="name" className="text-sm font-medium">
+                  Name
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value)
+                    setNameError('')
+                  }}
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? 'name-err' : undefined}
+                  className={`${inputBase} ${nameError ? 'border-danger-text' : 'border-border-strong'}`}
+                />
+                {nameError && (
+                  <p id="name-err" className="text-[13px] leading-[18px] text-danger-text">
+                    {nameError}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               <label htmlFor="email" className="text-sm font-medium">
                 Email
@@ -192,9 +261,16 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            className={`inline-flex min-h-10 w-full items-center justify-center rounded-sm bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover max-md:min-h-11 ${focusRing}`}
+            disabled={isSubmitting}
+            className={`inline-flex min-h-10 w-full items-center justify-center rounded-sm bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60 max-md:min-h-11 ${focusRing}`}
           >
-            {isRegister ? 'Create account' : 'Log in'}
+            {isSubmitting
+              ? isRegister
+                ? 'Creating account…'
+                : 'Logging in…'
+              : isRegister
+                ? 'Create account'
+                : 'Log in'}
           </button>
         </form>
 
