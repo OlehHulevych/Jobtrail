@@ -1,13 +1,28 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { isAxiosError } from 'axios'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { googleLogin, googleRegister, login, register, saveTokens } from '../api/auth'
 import GoogleSignInButton from '../components/GoogleSignInButton'
 import githubLogo from '../assets/github-logo.png'
 import { useTheme } from '../hooks/useTheme'
 
 type Mode = 'login' | 'register'
+
+export const GITHUB_MODE_KEY = 'ajt-github-mode'
+export const GITHUB_STATE_KEY = 'ajt-github-state'
+
+export function startGithubAuth(mode: Mode) {
+  const state = crypto.randomUUID()
+  sessionStorage.setItem(GITHUB_STATE_KEY, state)
+  sessionStorage.setItem(GITHUB_MODE_KEY, mode)
+  const params = new URLSearchParams({
+    client_id: import.meta.env.VITE_GITHUB_CLIENT_ID,
+    scope: 'user:email',
+    state,
+  })
+  window.location.assign(`https://github.com/login/oauth/authorize?${params}`)
+}
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -158,15 +173,16 @@ export default function LoginPage() {
             onCredential={handleGoogleCredential}
             onError={() => setFormError("Couldn't load Google sign-in. Check your connection and try again.")}
           />
-          <Link
-            to="/board"
+          <button
+            type="button"
+            onClick={() => startGithubAuth(mode)}
             className={`${btn} bg-[#24292f] text-on-accent hover:bg-black dark:border-border-control`}
           >
             <span className="inline-flex size-7 items-center justify-center rounded-full bg-white">
               <img src={githubLogo} alt="" className="block size-5.5" />
             </span>
             Continue with GitHub
-          </Link>
+          </button>
         </div>
 
         <div role="separator" aria-label="or" className="flex items-center gap-3 text-[13px] leading-[18px] text-ink-muted">

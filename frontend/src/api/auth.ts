@@ -40,6 +40,15 @@ export async function googleRegister(idToken: string): Promise<void> {
   await apiClient.post('/api/auth/google/register', { idToken })
 }
 
+export async function githubLogin(code: string): Promise<AuthTokens> {
+  const { data } = await apiClient.post<AuthTokens>('/api/auth/github/login', { code })
+  return data
+}
+
+export async function githubRegister(code: string): Promise<void> {
+  await apiClient.post('/api/auth/github/register', { code })
+}
+
 export async function register(name: string, email: string, password: string): Promise<void> {
   await apiClient.post('/api/auth/register', { name, email, password })
 }
