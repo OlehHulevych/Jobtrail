@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Board · AI Job Tracker</title>
+<script src="e34c125d-1585-4ed9-8010-ca109367e501"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+.t-light{color-scheme:light;--bg:#FAFAFA;--surface:#FFFFFF;--muted:#F4F4F5;--border:#E4E4E7;--border-control:#D4D4D8;--border-strong:#8A8A93;--border-hover:#A1A1AA;--ink:#18181B;--ink-muted:#52525B;--ink-subtle:#71717A;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#1D4ED8;--accent-text-hover:#1E40AF;--accent-subtle:#EFF4FF;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#B91C1C;--danger-subtle:#FEF2F2;--chart:#3F3F46;--scrim:rgba(24,24,27,.4);--shadow:rgba(24,24,27,.08)}
+.t-dark{color-scheme:dark;--bg:#09090B;--surface:#18181B;--muted:#27272A;--border:#303036;--border-control:#3F3F46;--border-strong:#71717A;--border-hover:#71717A;--ink:#FAFAFA;--ink-muted:#A1A1AA;--ink-subtle:#8B8B94;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#93C5FD;--accent-text-hover:#BFDBFE;--accent-subtle:#172554;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#F87171;--danger-subtle:#2A1414;--chart:#A1A1AA;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.4)}
+button.nav{border:0;background:transparent;width:100%;cursor:pointer;text-align:left}
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ink)}a:hover{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .12s,border-color .12s}
+.btn-primary{background:var(--accent);color:var(--on-accent)}.btn-primary:hover{background:var(--accent-hover);color:var(--on-accent)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border-control)}.btn-secondary:hover{background:var(--muted);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink-muted)}.btn-ghost:hover{background:var(--muted);color:var(--ink)}
+.btn:disabled{background:var(--muted);color:var(--ink-subtle);border-color:var(--border);cursor:not-allowed}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:6px;border:0;background:transparent;color:var(--ink-muted);cursor:pointer}
+.icon-btn:hover{background:var(--muted);color:var(--ink)}
+.input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:400 14px/20px Inter,system-ui,sans-serif}
+.input:hover{border-color:var(--ink-muted)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.input.err{border-color:var(--danger-text)}
+.input::placeholder{color:var(--ink-subtle)}
+.label{display:block;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.btn:focus-visible,.icon-btn:focus-visible,.nav:focus-visible,.card:focus-visible,.link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--ink-muted);text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;white-space:nowrap}
+.nav:hover{background:var(--muted);color:var(--ink)}
+.nav.on{background:var(--accent-subtle);color:var(--accent-text)}
+.col{display:flex;flex-direction:column;gap:8px;min-height:480px;padding:8px;border-radius:8px;border:1px dashed transparent;transition:background-color .12s,border-color .12s}
+.col.is-over{background:var(--accent-subtle);border-color:var(--accent)}
+.card{display:flex;flex-direction:column;gap:4px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--ink);cursor:grab;transition:border-color .12s,opacity .12s}
+.card:hover{border-color:var(--border-hover);color:var(--ink)}
+.card.is-dragging{opacity:.45;border-style:dashed}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite}
+@keyframes pulse{50%{opacity:.5}}
+.skel{background:var(--border);border-radius:4px;animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+@media (max-width:768px){.shell{flex-direction:column}.side{width:100% !important;flex-direction:row !important;align-items:center;border-right:0 !important;border-bottom:1px solid var(--border);padding:8px 12px !important;gap:4px !important;overflow-x:auto}.side .brand{display:none}.side .navs{flex-direction:row !important}.side .bottom{margin-top:0 !important;margin-left:auto;flex-direction:row !important}.side .bottom .nav{width:auto}.main{padding:24px 16px !important}.btn,.input,.nav{min-height:44px}}
+</style>
+</helmet>
+<div class="shell {{ themeClass }}" style="display:flex;min-height:100vh;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)">
+  <aside class="side" style="width:232px;flex-shrink:0;display:flex;flex-direction:column;gap:24px;padding:24px 16px;background:var(--surface);border-right:1px solid var(--border)">
+    <a href="Board.dc.html" class="brand link" style="margin:0 12px;font:600 16px/24px Inter,system-ui,sans-serif;text-decoration:none;color:var(--ink);white-space:nowrap">AI Job Tracker</a>
+    <nav aria-label="Main" class="navs" style="display:flex;flex-direction:column;gap:4px">
+      <a href="Board.dc.html" class="nav on" aria-current="page"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg><span>Board</span></a>
+      <a href="Dashboard.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"></path><path d="M6 16v-5"></path><path d="M11 16V6"></path><path d="M16 16v-8"></path></svg><span>Dashboard</span></a>
+      <a href="Profile.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg><span>CV</span></a>
+    </nav>
+    <div class="bottom" style="margin-top:auto;display:flex;flex-direction:column;gap:4px">
+      <button type="button" class="nav" sc-camel-on-click="{{ toggleTheme }}" aria-pressed="{{ isDark }}"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><span>Dark mode</span></button>
+      <a href="Main.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"></path><path d="M10 17l-5-5 5-5"></path><path d="M5 12h11"></path></svg><span>Log out</span></a>
+    </div>
+  </aside>
+
+  <main class="main" style="flex:1;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:24px">
+    <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <h1 style="margin:0;font:600 24px/32px Inter,system-ui,sans-serif">Board</h1>
+        <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ subtitle }}</p>
+      </div>
+      <sc-if value="{{ showHeaderCta }}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="btn btn-primary" sc-camel-on-click="{{ openModal }}"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add application</button>
+      </sc-if>
+    </header>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <section style="flex:1;display:flex;align-items:center;justify-content:center;padding:64px 16px;border:1px dashed var(--border-control);border-radius:8px;background:var(--surface)">
+        <div style="max-width:400px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+          <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">No applications yet</h2>
+          <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Add a job you're interested in. You can move it across stages as you apply, interview and hear back.</p>
+          <button type="button" class="btn btn-primary" sc-camel-on-click="{{ openModal }}"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add your first application</button>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ showBoard }}" hint-placeholder-val="{{ true }}">
+      <div style="overflow-x:auto;margin:0 -8px;padding-bottom:8px">
+        <div style="display:grid;grid-template-columns:repeat(5, minmax(220px, 1fr));gap:8px;min-width:1140px" aria-busy="{{ isLoading }}">
+          <sc-for list="{{ columns }}" as="col" hint-placeholder-count="5">
+            <section class="{{ col.colClass }}" aria-label="{{ col.name }}" sc-camel-on-drag-over="{{ col.onDragOver }}" sc-camel-on-drag-leave="{{ col.onDragLeave }}" sc-camel-on-drop="{{ col.onDrop }}">
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 8px">
+                <h2 style="margin:0;font:600 14px/20px Inter,system-ui,sans-serif">{{ col.name }}</h2>
+                <span style="display:inline-flex;align-items:center;min-width:24px;height:20px;padding:0 8px;justify-content:center;border-radius:10px;background:var(--muted);color:var(--ink-muted);font:500 12px/16px Inter,system-ui,sans-serif">{{ col.countLabel }}</span>
+              </div>
+              <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+                <sc-for list="{{ col.skeletons }}" as="sk" hint-placeholder-count="2">
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px" aria-hidden="true">
+                    <div class="skel" style="height:12px;width:60%"></div>
+                    <div class="skel" style="height:12px;width:85%"></div>
+                    <div class="skel" style="height:10px;width:40%"></div>
+                  </div>
+                </sc-for>
+              </sc-if>
+              <sc-for list="{{ col.items }}" as="item" hint-placeholder-count="2">
+                <a href="Detail.dc.html" class="{{ item.cardClass }}" draggable="true" sc-camel-on-drag-start="{{ item.onDragStart }}" sc-camel-on-drag-end="{{ item.onDragEnd }}" aria-label="{{ item.aria }}">
+                  <span style="font:600 14px/20px Inter,system-ui,sans-serif">{{ item.company }}</span>
+                  <span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ item.position }}</span>
+                  <span style="margin-top:4px;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">{{ item.dateLabel }}</span>
+                </a>
+              </sc-for>
+              <sc-if value="{{ col.showEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;justify-content:center;min-height:88px;border:1px dashed var(--border-control);border-radius:8px;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-subtle);text-align:center;padding:8px">Drag a card here</div>
+              </sc-if>
+            </section>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin:0;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Drag cards between columns to change status. Open a card to edit it or change status from the detail page.</p>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+      <div role="dialog" aria-modal="true" aria-labelledby="add-title" style="width:100%;max-width:480px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px var(--shadow);display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px 0 24px">
+          <h2 id="add-title" style="margin:0;font:600 18px/28px Inter,system-ui,sans-serif">Add application</h2>
+          <button type="button" class="icon-btn" aria-label="Close" sc-camel-on-click="{{ closeModal }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;padding:16px 24px 24px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="label" for="f-company">Company</label>
+            <input id="f-company" class="{{ companyClass }}" value="{{ form.company }}" sc-camel-on-change="{{ setCompany }}" placeholder="e.g. Northwind Labs" aria-invalid="{{ companyInvalid }}" aria-describedby="f-company-err">
+            <sc-if value="{{ errors.company }}" hint-placeholder-val="{{ false }}">
+              <p id="f-company-err" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">{{ errors.company }}</p>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="label" for="f-position">Position</label>
+            <input id="f-position" class="{{ positionClass }}" value="{{ form.position }}" sc-camel-on-change="{{ setPosition }}" placeholder="e.g. Frontend Engineer" aria-invalid="{{ positionInvalid }}" aria-describedby="f-position-err">
+            <sc-if value="{{ errors.position }}" hint-placeholder-val="{{ false }}">
+              <p id="f-position-err" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">{{ errors.position }}</p>
+            </sc-if>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="label" for="f-url">Job ad URL <span style="font-weight:400;color:var(--ink-muted)">(optional)</span></label>
+            <input id="f-url" type="url" class="input" value="{{ form.url }}" sc-camel-on-change="{{ setUrl }}" placeholder="https://">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="label" for="f-status">Status</label>
+            <sc-raw-select id="f-status" class="input" value="{{ form.status }}" sc-camel-on-change="{{ setStatus }}">
+              <sc-for list="{{ statusOptions }}" as="o" hint-placeholder-count="5">
+                <option value="{{ o.v }}">{{ o.v }}</option>
+              </sc-for>
+            </sc-raw-select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)">
+          <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ closeModal }}">Cancel</button>
+          <button type="button" class="btn btn-primary" sc-camel-on-click="{{ submit }}" disabled="{{ saving }}">
+            <sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg></sc-if>
+            {{ submitLabel }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;boardState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;empty&quot;,&quot;loading&quot;],&quot;default&quot;:&quot;default&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+function ajtStored() { try { return window.localStorage.getItem('ajt-theme'); } catch (_) { return null; } }
+function ajtSystem() { try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { return 'light'; } }
+function themeVals(c) {
+  const pref = c.props.theme || 'auto';
+  const t = (c.state && c.state.theme) || (pref === 'auto' ? (ajtStored() || ajtSystem()) : pref);
+  const dark = t === 'dark';
+  return {
+    themeClass: 't-' + t,
+    isDark: dark,
+    isLight: !dark,
+    toggleTheme: () => {
+      const next = dark ? 'light' : 'dark';
+      try { window.localStorage.setItem('ajt-theme', next); } catch (_) {}
+      c.setState({ theme: next });
+    }
+  };
+}
+const STATUSES = ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'];
+const SEED = [
+  { id: 1, company: 'Northwind Labs', position: 'Frontend Engineer', date: 'Nov 27', status: 'Wishlist' },
+  { id: 2, company: 'Fieldnote', position: 'Product Engineer', date: 'Nov 26', status: 'Wishlist' },
+  { id: 3, company: 'Juniper Pay', position: 'React Developer', date: 'Nov 22', status: 'Wishlist' },
+  { id: 4, company: 'Kestrel Analytics', position: 'Senior Frontend Engineer', date: 'Nov 25', status: 'Applied' },
+  { id: 5, company: 'Bluefin Logistics', position: 'Full-stack Developer', date: 'Nov 21', status: 'Applied' },
+  { id: 6, company: 'Lumen Health', position: 'UI Engineer', date: 'Nov 19', status: 'Applied' },
+  { id: 7, company: 'Orbit Studio', position: 'Design Engineer', date: 'Nov 18', status: 'Applied' },
+  { id: 8, company: 'Granite Systems', position: 'Software Engineer II', date: 'Nov 14', status: 'Applied' },
+  { id: 9, company: 'Atlas Robotics', position: 'Frontend Engineer', date: 'Nov 12', status: 'Interview' },
+  { id: 10, company: 'Meridian Bank', position: 'React Engineer', date: 'Nov 10', status: 'Interview' },
+  { id: 11, company: 'Halcyon Travel', position: 'Web Developer', date: 'Nov 6', status: 'Interview' },
+  { id: 12, company: 'Copperleaf', position: 'Frontend Developer', date: 'Nov 3', status: 'Offer' },
+  { id: 13, company: 'Tidewater Media', position: 'Senior UI Developer', date: 'Oct 30', status: 'Rejected' },
+  { id: 14, company: 'Quarry Cloud', position: 'Frontend Engineer', date: 'Oct 28', status: 'Rejected' }
+];
+const PREFIX = { Wishlist: 'Saved ', Applied: 'Applied ', Interview: 'Updated ', Offer: 'Offer ', Rejected: 'Closed ' };
+const BLANK = { company: '', position: '', url: '', status: 'Wishlist' };
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { apps: SEED.slice(), dragId: null, overCol: null, modalOpen: false, form: Object.assign({}, BLANK), errors: {}, saving: false, cleared: false };
+  }
+  field(key) {
+    return (ev) => this.setState({ form: Object.assign({}, this.state.form, { [key]: ev.target.value }), errors: Object.assign({}, this.state.errors, { [key]: '' }) });
+  }
+  renderVals() {
+    return Object.assign(this.baseVals(), themeVals(this));
+  }
+  baseVals() {
+    const s = this.state;
+    const mode = this.props.boardState || 'default';
+    const loading = mode === 'loading';
+    const apps = (mode === 'empty' && !s.cleared) ? [] : s.apps;
+    const isEmpty = !loading && apps.length === 0;
+    const skelCounts = [2, 3, 2, 1, 1];
+    const columns = STATUSES.map((st, i) => {
+      const items = loading ? [] : apps.filter((a) => a.status === st).map((a) => ({
+        company: a.company,
+        position: a.position,
+        dateLabel: PREFIX[st] + a.date,
+        aria: a.company + ', ' + a.position + ', ' + st,
+        cardClass: 'card' + (s.dragId === a.id ? ' is-dragging' : ''),
+        onDragStart: (e) => {
+          try { e.dataTransfer.setData('text/plain', String(a.id)); e.dataTransfer.effectAllowed = 'move'; } catch (_) {}
+          this.setState({ dragId: a.id });
+        },
+        onDragEnd: () => this.setState({ dragId: null, overCol: null })
+      }));
+      return {
+        name: st,
+        countLabel: loading ? '–' : String(items.length),
+        items: items,
+        skeletons: Array.from({ length: skelCounts[i] }, (_, k) => ({ k: k })),
+        showEmpty: !loading && items.length === 0,
+        colClass: 'col' + (s.overCol === st ? ' is-over' : ''),
+        onDragOver: (e) => { e.preventDefault(); if (this.state.overCol !== st) this.setState({ overCol: st }); },
+        onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget) && this.state.overCol === st) this.setState({ overCol: null }); },
+        onDrop: (e) => {
+          e.preventDefault();
+          let id = this.state.dragId;
+          if (id == null) { try { id = Number(e.dataTransfer.getData('text/plain')); } catch (_) {} }
+          this.setState({ apps: this.state.apps.map((a) => (a.id === id ? Object.assign({}, a, { status: st, date: 'Nov 30' }) : a)), dragId: null, overCol: null });
+        }
+      };
+    });
+    const total = apps.length;
+    return {
+      subtitle: loading ? 'Loading applications…' : (total === 0 ? 'Nothing tracked yet' : total + ' applications'),
+      isLoading: loading,
+      isEmpty: isEmpty,
+      showBoard: !isEmpty,
+      showHeaderCta: !isEmpty,
+      columns: columns,
+      modalOpen: s.modalOpen,
+      form: s.form,
+      errors: s.errors,
+      saving: s.saving,
+      submitLabel: s.saving ? 'Adding…' : 'Add application',
+      companyClass: 'input' + (s.errors.company ? ' err' : ''),
+      positionClass: 'input' + (s.errors.position ? ' err' : ''),
+      companyInvalid: !!s.errors.company,
+      positionInvalid: !!s.errors.position,
+      statusOptions: STATUSES.map((v) => ({ v: v })),
+      setCompany: this.field('company'),
+      setPosition: this.field('position'),
+      setUrl: this.field('url'),
+      setStatus: this.field('status'),
+      openModal: () => this.setState({ modalOpen: true, form: Object.assign({}, BLANK), errors: {}, saving: false }),
+      closeModal: () => this.setState({ modalOpen: false }),
+      submit: () => {
+        const f = this.state.form;
+        const errs = {};
+        if (!f.company.trim()) errs.company = 'Enter a company name.';
+        if (!f.position.trim()) errs.position = 'Enter the position title.';
+        if (Object.keys(errs).length) { this.setState({ errors: errs }); return; }
+        this.setState({ saving: true });
+        setTimeout(() => {
+          const base = (this.props.boardState === 'empty' && !this.state.cleared) ? [] : this.state.apps;
+          const next = { id: Date.now(), company: f.company.trim(), position: f.position.trim(), date: 'Nov 30', status: f.status };
+          this.setState({ apps: [next].concat(base), cleared: true, saving: false, modalOpen: false });
+        }, 700);
+      }
+    };
+  }
+}
+</script>
+
+
+</body></html>

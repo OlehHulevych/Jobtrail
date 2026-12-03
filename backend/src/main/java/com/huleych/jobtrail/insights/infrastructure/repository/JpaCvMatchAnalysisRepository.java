@@ -23,4 +23,9 @@ public class JpaCvMatchAnalysisRepository implements CvMatchAnalysisRepository {
     public Optional<CvMatchAnalysis> findById(UUID id) {
         return repository.findById(id);
     }
+
+    @Override
+    public Optional<CvMatchAnalysis> findLatest(UUID applicationId, UUID cvId) {
+        return repository.findFirstByJobApplicationIdAndCvDocumentIdOrderByCreatedAtDesc(applicationId, cvId);
+    }
 }

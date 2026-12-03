@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { errorMessage } from '../../api/errors'
 import { STATUSES } from '../../types/application'
 import type { Status } from '../../types/application'
 
@@ -12,8 +13,11 @@ export interface NewApplication {
 
 interface AddApplicationModalProps {
   onClose: () => void
-  onAdd: (application: NewApplication) => void
+  onAdd: (application: NewApplication) => Promise<void>
 }
+
+// The backend only allows a new application to be saved or already applied.
+const NEW_STATUSES: Status[] = ['Wishlist', 'Applied']
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -33,13 +37,12 @@ export default function AddApplicationModal({ onClose, onAdd }: AddApplicationMo
   const [companyError, setCompanyError] = useState('')
   const [positionError, setPositionError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
 
   const companyRef = useRef<HTMLInputElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
     companyRef.current?.focus()
-    return () => clearTimeout(timer.current)
   }, [])
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export default function AddApplicationModal({ onClose, onAdd }: AddApplicationMo
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose, saving])
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const nextCompanyError = company.trim() ? '' : 'Enter a company name.'
     const nextPositionError = position.trim() ? '' : 'Enter the position title.'
@@ -59,9 +62,13 @@ export default function AddApplicationModal({ onClose, onAdd }: AddApplicationMo
     if (nextCompanyError || nextPositionError) return
 
     setSaving(true)
-    timer.current = setTimeout(() => {
-      onAdd({ company: company.trim(), position: position.trim(), url: url.trim(), status })
-    }, 700)
+    setSaveError('')
+    try {
+      await onAdd({ company: company.trim(), position: position.trim(), url: url.trim(), status })
+    } catch (error) {
+      setSaveError(errorMessage(error, "We couldn't add the application. Please try again."))
+      setSaving(false)
+    }
   }
 
   return (
@@ -172,13 +179,19 @@ export default function AddApplicationModal({ onClose, onAdd }: AddApplicationMo
                 }}
                 className={`${inputBase} border-border-strong`}
               >
-                {STATUSES.map((s) => (
+                {NEW_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {s}
                   </option>
                 ))}
               </select>
             </div>
+
+            {saveError && (
+              <p role="alert" className="text-[13px] leading-[18px] text-danger-text">
+                {saveError}
+              </p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 border-t border-border px-6 py-4">

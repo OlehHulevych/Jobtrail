@@ -7,9 +7,9 @@ import type { Application, Status } from '../../types/application'
 const DATE_PREFIX: Record<Status, string> = {
   Wishlist: 'Saved',
   Applied: 'Applied',
-  Interview: 'Updated',
-  Offer: 'Offer',
-  Rejected: 'Closed',
+  Interview: 'Applied',
+  Offer: 'Applied',
+  Rejected: 'Applied',
 }
 
 const cardClass =

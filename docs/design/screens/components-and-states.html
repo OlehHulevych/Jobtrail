@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Components and states · AI Job Tracker</title>
+<script src="77f74774-3ac2-4960-aa88-15a7a36be9ae"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+.t-light{color-scheme:light;--bg:#FAFAFA;--surface:#FFFFFF;--muted:#F4F4F5;--border:#E4E4E7;--border-control:#D4D4D8;--border-strong:#8A8A93;--border-hover:#A1A1AA;--ink:#18181B;--ink-muted:#52525B;--ink-subtle:#71717A;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#1D4ED8;--accent-text-hover:#1E40AF;--accent-subtle:#EFF4FF;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#B91C1C;--danger-subtle:#FEF2F2;--chart:#3F3F46;--scrim:rgba(24,24,27,.4);--shadow:rgba(24,24,27,.08)}
+.t-dark{color-scheme:dark;--bg:#09090B;--surface:#18181B;--muted:#27272A;--border:#303036;--border-control:#3F3F46;--border-strong:#71717A;--border-hover:#71717A;--ink:#FAFAFA;--ink-muted:#A1A1AA;--ink-subtle:#8B8B94;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#93C5FD;--accent-text-hover:#BFDBFE;--accent-subtle:#172554;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#F87171;--danger-subtle:#2A1414;--chart:#A1A1AA;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.4)}
+button.nav{border:0;background:transparent;width:100%;cursor:pointer;text-align:left}
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ink)}a:hover{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:var(--on-accent)}.btn-primary.h,.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border-control)}.btn-secondary.h,.btn-secondary:hover{background:var(--muted)}
+.btn-ghost{background:transparent;color:var(--ink-muted)}.btn-ghost.h,.btn-ghost:hover{background:var(--muted);color:var(--ink)}
+.btn-danger{background:var(--danger);color:var(--on-accent)}.btn-danger.h,.btn-danger:hover{background:var(--danger-hover)}
+.btn:disabled{background:var(--muted);color:var(--ink-subtle);border-color:var(--border);cursor:not-allowed}
+.f{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:400 14px/20px Inter,system-ui,sans-serif}
+.input.h{border-color:var(--ink-muted)}
+.input.fo,.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.input.err{border-color:var(--danger-text)}
+.input:disabled{background:var(--muted);border-color:var(--border);color:var(--ink-subtle)}
+.input::placeholder{color:var(--ink-subtle)}
+.label{display:block;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.cap{margin:0;font:500 12px/16px Inter,system-ui,sans-serif;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em}
+.card{display:flex;flex-direction:column;gap:4px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;text-decoration:none;color:var(--ink)}
+.card.h{border-color:var(--border-hover)}
+.card.d{opacity:.45;border-style:dashed}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;font:500 13px/18px Inter,system-ui,sans-serif}
+.tag-n{background:var(--muted);color:var(--ink);border:1px solid var(--border)}
+.tag-miss{background:var(--surface);color:var(--ink-muted);border:1px dashed var(--border-strong)}
+.tag-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:4px;background:transparent;color:var(--ink-muted)}
+.tag-x.h{background:var(--border);color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite}
+@keyframes pulse{50%{opacity:.5}}
+.skel{background:var(--border);border-radius:4px;animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+</style>
+</helmet>
+<div class="{{ themeClass }}" style="width:1440px;min-height:1960px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:56px;background:var(--surface);font-family:Inter,system-ui,sans-serif;color:var(--ink)">
+  <header style="display:flex;flex-direction:column;gap:8px;max-width:760px">
+    <h1 style="margin:0;font:600 32px/40px Inter,system-ui,sans-serif">Components &amp; states</h1>
+    <p style="margin:0;font:400 16px/24px Inter,system-ui,sans-serif;color:var(--ink-muted)">Every interactive state for the core components. Hover and focus are pinned here for review; in the screens they respond to the pointer and keyboard.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Button</h2>
+    <div style="display:grid;grid-template-columns:140px repeat(5, minmax(0, 1fr));gap:24px 24px;align-items:center">
+      <span></span><p class="cap">Default</p><p class="cap">Hover</p><p class="cap">Focus</p><p class="cap">Disabled</p><p class="cap">Loading</p>
+
+      <p style="margin:0;font:500 14px/20px Inter,system-ui,sans-serif">Primary</p>
+      <div><button type="button" class="btn btn-primary">Add application</button></div>
+      <div><button type="button" class="btn btn-primary h">Add application</button></div>
+      <div><button type="button" class="btn btn-primary f">Add application</button></div>
+      <div><button type="button" class="btn btn-primary" disabled="">Add application</button></div>
+      <div><button type="button" class="btn btn-primary" disabled="" style="background:var(--accent);color:var(--on-accent);border-color:transparent;opacity:.8"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg>Adding…</button></div>
+
+      <p style="margin:0;font:500 14px/20px Inter,system-ui,sans-serif">Secondary</p>
+      <div><button type="button" class="btn btn-secondary">Generate</button></div>
+      <div><button type="button" class="btn btn-secondary h">Generate</button></div>
+      <div><button type="button" class="btn btn-secondary f">Generate</button></div>
+      <div><button type="button" class="btn btn-secondary" disabled="">Generate</button></div>
+      <div><button type="button" class="btn btn-secondary" disabled="" style="background:var(--surface);color:var(--ink-muted);border-color:var(--border-control)"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg>Generating…</button></div>
+
+      <p style="margin:0;font:500 14px/20px Inter,system-ui,sans-serif">Ghost</p>
+      <div><button type="button" class="btn btn-ghost">Cancel</button></div>
+      <div><button type="button" class="btn btn-ghost h">Cancel</button></div>
+      <div><button type="button" class="btn btn-ghost f">Cancel</button></div>
+      <div><button type="button" class="btn btn-ghost" disabled="" style="background:transparent;border-color:transparent">Cancel</button></div>
+      <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">—</p>
+
+      <p style="margin:0;font:500 14px/20px Inter,system-ui,sans-serif">Danger</p>
+      <div><button type="button" class="btn btn-danger">Delete</button></div>
+      <div><button type="button" class="btn btn-danger h">Delete</button></div>
+      <div><button type="button" class="btn btn-danger f">Delete</button></div>
+      <div><button type="button" class="btn btn-danger" disabled="">Delete</button></div>
+      <div><button type="button" class="btn btn-danger" disabled="" style="background:var(--danger);color:var(--on-accent);border-color:transparent;opacity:.8"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg>Deleting…</button></div>
+    </div>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">Height 40px (44px under 768px). One primary per screen; Generate uses secondary so it never competes with Save.</p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Input</h2>
+    <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:32px 40px">
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Default</p><label class="label" for="i1">Company</label><input id="i1" class="input" placeholder="e.g. Northwind Labs"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Hover</p><label class="label" for="i2">Company</label><input id="i2" class="input h" placeholder="e.g. Northwind Labs"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Focus</p><label class="label" for="i3">Company</label><input id="i3" class="input fo" value="North"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Filled</p><label class="label" for="i4">Company</label><input id="i4" class="input" value="Northwind Labs"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Error</p><label class="label" for="i5">Company</label><input id="i5" class="input err" aria-invalid="true" aria-describedby="i5e"><p id="i5e" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">Enter a company name.</p></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><p class="cap">Disabled</p><label class="label" for="i6">Email</label><input id="i6" class="input" value="you@example.com" disabled=""></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Application card &amp; column</h2>
+    <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Default</p>
+        <div class="card"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Atlas Robotics</span><span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Frontend Engineer</span><span style="margin-top:4px;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Updated Nov 12</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Hover</p>
+        <div class="card h"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Atlas Robotics</span><span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Frontend Engineer</span><span style="margin-top:4px;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Updated Nov 12</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Focus</p>
+        <div class="card f"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Atlas Robotics</span><span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Frontend Engineer</span><span style="margin-top:4px;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Updated Nov 12</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Dragging</p>
+        <div class="card d"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Atlas Robotics</span><span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Frontend Engineer</span><span style="margin-top:4px;font:400 12px/16px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Updated Nov 12</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Drop target</p>
+        <div style="display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:8px;border:1px dashed var(--accent);background:var(--accent-subtle);min-height:140px">
+          <div style="display:flex;align-items:center;gap:8px;padding:4px 8px"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Offer</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:var(--surface);color:var(--ink-muted);font:500 12px/16px Inter,system-ui,sans-serif">1</span></div>
+          <div class="card"><span style="font:600 14px/20px Inter,system-ui,sans-serif">Copperleaf</span><span style="font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Frontend Developer</span></div>
+        </div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Empty / loading</p>
+        <div style="display:flex;align-items:center;justify-content:center;min-height:64px;border:1px dashed var(--border-control);border-radius:8px;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-subtle)">Drag a card here</div>
+        <div aria-hidden="true" style="display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px"><div class="skel" style="height:12px;width:60%"></div><div class="skel" style="height:12px;width:85%"></div><div class="skel" style="height:10px;width:40%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Tag</h2>
+    <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Count</p><span style="display:inline-flex;align-items:center;align-self:flex-start;height:20px;padding:0 8px;border-radius:10px;background:var(--muted);color:var(--ink-muted);font:500 12px/16px Inter,system-ui,sans-serif">5</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Neutral</p><span class="tag tag-n" style="align-self:flex-start">Hybrid</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Matched</p><span class="tag tag-n" style="align-self:flex-start"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>React</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Missing</p><span class="tag tag-miss" style="align-self:flex-start"><span aria-hidden="true">–</span>WebGL</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Removable</p><span class="tag tag-n" style="align-self:flex-start;height:32px;padding:0 4px 0 12px;font-size:14px">TypeScript<button type="button" class="tag-x" aria-label="Remove TypeScript"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Remove · hover / focus</p><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag tag-n" style="height:32px;padding:0 4px 0 12px;font-size:14px">SQL<button type="button" class="tag-x h" aria-label="Remove SQL"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span><span class="tag tag-n" style="height:32px;padding:0 4px 0 12px;font-size:14px">Git<button type="button" class="tag-x f" aria-label="Remove Git"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span></div></div>
+    </div>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">Matched vs missing differ by icon and border style, not only colour.</p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">AI block</h2>
+    <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Empty</p>
+        <article style="border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><h3 style="margin:0;font:600 15px/22px Inter,system-ui,sans-serif">Skills match</h3><button type="button" class="btn btn-secondary" style="min-height:32px;padding:0 12px;font-size:13px">Generate</button></div>
+          <div style="padding:16px;border:1px dashed var(--border-control);border-radius:6px;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">See which required skills you have and which are missing.</div>
+        </article></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Loading</p>
+        <article aria-busy="true" style="border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><h3 style="margin:0;font:600 15px/22px Inter,system-ui,sans-serif">Skills match</h3><button type="button" class="btn btn-secondary" disabled="" style="min-height:32px;padding:0 12px;font-size:13px"><svg class="spin" width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg>Generating…</button></div>
+          <div style="display:flex;flex-direction:column;gap:12px"><p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">Comparing with your 10 skills…</p><div class="skel" style="height:12px;width:92%"></div><div class="skel" style="height:12px;width:78%"></div><div class="skel" style="height:12px;width:64%"></div></div>
+        </article></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Error</p>
+        <article style="border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><h3 style="margin:0;font:600 15px/22px Inter,system-ui,sans-serif">Skills match</h3><button type="button" class="btn btn-secondary" style="min-height:32px;padding:0 12px;font-size:13px">Try again</button></div>
+          <div role="alert" style="display:flex;gap:8px;align-items:flex-start;padding:12px;border-radius:6px;background:var(--danger-subtle);color:var(--danger-text);font:400 14px/20px Inter,system-ui,sans-serif"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><span>Couldn't generate this right now. Check your connection and try again.</span></div>
+        </article></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Modal</h2>
+    <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Default</p>
+        <div style="padding:24px;background:var(--scrim);border-radius:8px">
+          <div role="dialog" aria-label="Add application (default)" style="background:var(--surface);border-radius:8px;box-shadow:0 8px 24px var(--shadow)">
+            <div style="padding:20px 24px 0"><h3 style="margin:0;font:600 18px/28px Inter,system-ui,sans-serif">Add application</h3></div>
+            <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:8px"><label class="label" for="m1">Company</label><input id="m1" class="input" placeholder="e.g. Northwind Labs"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)"><button type="button" class="btn btn-ghost">Cancel</button><button type="button" class="btn btn-primary">Add application</button></div>
+          </div></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Submitting</p>
+        <div style="padding:24px;background:var(--scrim);border-radius:8px">
+          <div role="dialog" aria-label="Add application (submitting)" aria-busy="true" style="background:var(--surface);border-radius:8px;box-shadow:0 8px 24px var(--shadow)">
+            <div style="padding:20px 24px 0"><h3 style="margin:0;font:600 18px/28px Inter,system-ui,sans-serif">Add application</h3></div>
+            <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:8px"><label class="label" for="m2">Company</label><input id="m2" class="input" value="Northwind Labs" disabled=""></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)"><button type="button" class="btn btn-ghost" disabled="" style="background:transparent;border-color:transparent">Cancel</button><button type="button" class="btn btn-primary" disabled="" style="background:var(--accent);color:var(--on-accent);border-color:transparent;opacity:.8"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg>Adding…</button></div>
+          </div></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><p class="cap">Error</p>
+        <div style="padding:24px;background:var(--scrim);border-radius:8px">
+          <div role="dialog" aria-label="Add application (error)" style="background:var(--surface);border-radius:8px;box-shadow:0 8px 24px var(--shadow)">
+            <div style="padding:20px 24px 0"><h3 style="margin:0;font:600 18px/28px Inter,system-ui,sans-serif">Add application</h3></div>
+            <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:8px"><label class="label" for="m3">Company</label><input id="m3" class="input err" aria-invalid="true" aria-describedby="m3e"><p id="m3e" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">Enter a company name.</p></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 24px;border-top:1px solid var(--border)"><button type="button" class="btn btn-ghost">Cancel</button><button type="button" class="btn btn-primary">Add application</button></div>
+          </div></div></div>
+    </div>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">Scrim #18181B at 40%. Max width 480px. Focus moves to the first field on open and returns to the trigger on close; Esc closes.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1960}}">
+function ajtStored() { try { return window.localStorage.getItem('ajt-theme'); } catch (_) { return null; } }
+function ajtSystem() { try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { return 'light'; } }
+function themeVals(c) {
+  const pref = c.props.theme || 'auto';
+  const t = (c.state && c.state.theme) || (pref === 'auto' ? (ajtStored() || ajtSystem()) : pref);
+  const dark = t === 'dark';
+  return {
+    themeClass: 't-' + t,
+    isDark: dark,
+    isLight: !dark,
+    toggleTheme: () => {
+      const next = dark ? 'light' : 'dark';
+      try { window.localStorage.setItem('ajt-theme', next); } catch (_) {}
+      c.setState({ theme: next });
+    }
+  };
+}
+class Component extends DCLogic {
+  renderVals() {
+    return Object.assign(this.baseVals(), themeVals(this));
+  }
+  baseVals() { return {}; }
+}
+</script>
+
+
+</body></html>

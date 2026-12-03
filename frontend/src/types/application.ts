@@ -3,7 +3,7 @@ export const STATUSES = ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'
 export type Status = (typeof STATUSES)[number]
 
 export interface Application {
-  id: number
+  id: string
   company: string
   position: string
   url?: string

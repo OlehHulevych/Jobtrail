@@ -65,7 +65,7 @@ public class CvAnalysisChatService {
                 .param("cvText", cvDocument.getExtractedText())).call().entity(MatchAnalysisResult.class);
         if(result==null) throw new CvAnalysisFailedException(cvDocument.getId());
         if(result.matchScore()<0 || result.matchScore()>100) throw new CvAnalysisFailedException(cvDocument.getId());
-        String suggestions = result.suggestions()==null ? null : String.join(", ",result.suggestions());
+        String suggestions = result.suggestions()==null ? null : String.join("\n",result.suggestions());
         CvMatchAnalysis cvMatchAnalysis = new CvMatchAnalysis(jobApplication,cvDocument,user, result.matchScore(), suggestions,result.matchedSkills(),result.missingSkills());
         cvMatchAnalysisRepository.save(cvMatchAnalysis);
         return result;

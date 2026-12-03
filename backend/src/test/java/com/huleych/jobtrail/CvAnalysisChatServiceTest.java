@@ -148,7 +148,7 @@ public class CvAnalysisChatServiceTest {
         assertEquals(80, saved.getMatchScore());
         assertEquals(List.of("Java", "Spring Boot"), saved.getMatchedSkills());
         assertEquals(List.of("Docker"), saved.getMissingSkills());
-        assertEquals("Mention Docker, Add metrics", saved.getSuggestions());
+        assertEquals("Mention Docker\nAdd metrics", saved.getSuggestions());
         assertEquals(AnalysisStatus.PENDING, saved.getStatus());
     }
 

@@ -9,5 +9,6 @@ public interface CvMatchAnalysisRepository {
 
     CvMatchAnalysis save(CvMatchAnalysis cvMatchAnalysis);
     Optional<CvMatchAnalysis> findById(UUID id);
+    Optional<CvMatchAnalysis> findLatest(UUID applicationId, UUID cvId);
 
 }

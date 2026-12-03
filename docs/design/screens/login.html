@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Log in · AI Job Tracker</title>
+<script src="b46d0141-4c25-4e6c-81e3-3c2cf4f73acd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+.t-light{color-scheme:light;--bg:#FAFAFA;--surface:#FFFFFF;--muted:#F4F4F5;--border:#E4E4E7;--border-control:#D4D4D8;--border-strong:#8A8A93;--border-hover:#A1A1AA;--ink:#18181B;--ink-muted:#52525B;--ink-subtle:#71717A;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#1D4ED8;--accent-text-hover:#1E40AF;--accent-subtle:#EFF4FF;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#B91C1C;--danger-subtle:#FEF2F2;--chart:#3F3F46;--scrim:rgba(24,24,27,.4);--shadow:rgba(24,24,27,.08)}
+.t-dark{color-scheme:dark;--bg:#09090B;--surface:#18181B;--muted:#27272A;--border:#303036;--border-control:#3F3F46;--border-strong:#71717A;--border-hover:#71717A;--ink:#FAFAFA;--ink-muted:#A1A1AA;--ink-subtle:#8B8B94;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#93C5FD;--accent-text-hover:#BFDBFE;--accent-subtle:#172554;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#F87171;--danger-subtle:#2A1414;--chart:#A1A1AA;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.4)}
+button.nav{border:0;background:transparent;width:100%;cursor:pointer;text-align:left}
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ink)}a:hover{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .12s,border-color .12s}
+.btn-primary{background:var(--accent);color:var(--on-accent)}.btn-primary:hover{background:var(--accent-hover);color:var(--on-accent)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border-control)}.btn-secondary:hover{background:var(--muted);color:var(--ink)}
+.btn-google{background:#1A73E8;color:var(--on-accent);font-weight:600}.btn-google:hover{background:#1765CC;color:var(--on-accent)}
+.btn-github{background:#24292F;color:var(--on-accent);font-weight:600}.btn-github:hover{background:#000000;color:var(--on-accent)}
+.t-dark .btn-github{border-color:#3F3F46}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:6px;border:1px solid var(--border-control);background:var(--surface);color:var(--ink-muted);cursor:pointer}
+.icon-btn:hover{background:var(--muted);color:var(--ink)}
+.btn:focus-visible,.icon-btn:focus-visible,.link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:400 14px/20px Inter,system-ui,sans-serif}
+.input:hover{border-color:var(--ink-muted)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.input.err{border-color:var(--danger-text)}
+.input::placeholder{color:var(--ink-subtle)}
+.label{display:block;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.link{background:none;border:0;padding:0;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--accent-text);cursor:pointer;text-decoration:underline;text-underline-offset:2px;border-radius:2px}
+.link:hover{color:var(--accent-text-hover)}
+@media (max-width:768px){.btn,.input{min-height:44px}.card{padding:24px !important}}
+</style>
+</helmet>
+<main class="{{ themeClass }}" style="position:relative;color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:48px 16px;background:var(--bg)">
+  <button type="button" class="icon-btn" style="position:absolute;top:16px;right:16px" aria-label="Dark mode" aria-pressed="{{ isDark }}" sc-camel-on-click="{{ toggleTheme }}"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if></button>
+  <p style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif;color:var(--ink)">AI Job Tracker</p>
+  <div class="card" style="width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h1 style="margin:0;font:600 24px/32px Inter,system-ui,sans-serif;color:var(--ink)">{{ title }}</h1>
+      <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ subtitle }}</p>
+    </div>
+    <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="display:flex;gap:8px;align-items:flex-start;padding:12px;border-radius:6px;background:var(--danger-subtle);color:var(--danger-text);font:400 14px/20px Inter,system-ui,sans-serif">
+        <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+        <span>Email or password is incorrect. Try again or reset your password.</span>
+      </div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="Board.dc.html" class="btn btn-google" style="width:100%;min-height:44px;gap:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;background:white"><img src="87e0b282-89b6-4354-9635-03fe3d54d29f" alt="" style="width:18px;height:18px;display:block"></span>Continue with Google</a>
+      <a href="Board.dc.html" class="btn btn-github" style="width:100%;min-height:44px;gap:12px"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:14px;background:white"><img src="041001e5-60ce-4de7-9333-174e0b25c293" alt="" style="width:22px;height:22px;display:block"></span>Continue with GitHub</a>
+    </div>
+    <div role="separator" aria-label="or" style="display:flex;align-items:center;gap:12px;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+      <span>{{ dividerText }}</span>
+      <span style="flex:1;height:1px;background:var(--border)"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="label" for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" class="{{ emailClass }}" placeholder="you@example.com" value="{{ email }}" sc-camel-on-change="{{ setEmail }}" aria-invalid="{{ emailInvalid }}" aria-describedby="email-err">
+        <sc-if value="{{ emailErr }}" hint-placeholder-val="{{ false }}">
+          <p id="email-err" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">{{ emailErr }}</p>
+        </sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <label class="label" for="password">Password</label>
+          <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+            <a href="#password" class="link" style="font-weight:400">Forgot password?</a>
+          </sc-if>
+        </div>
+        <input id="password" type="password" autocomplete="{{ pwAutocomplete }}" class="{{ passClass }}" value="{{ password }}" sc-camel-on-change="{{ setPassword }}" aria-invalid="{{ passInvalid }}" aria-describedby="pw-hint">
+        <sc-if value="{{ passErr }}" hint-placeholder-val="{{ false }}">
+          <p id="pw-hint" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--danger-text)">{{ passErr }}</p>
+        </sc-if>
+        <sc-if value="{{ showPwHint }}" hint-placeholder-val="{{ false }}">
+          <p id="pw-hint" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">At least 8 characters.</p>
+        </sc-if>
+      </div>
+    </div>
+    <a href="Board.dc.html" class="btn btn-primary" style="width:100%" sc-camel-on-click="{{ submit }}">{{ cta }}</a>
+    <p style="margin:0;text-align:center;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ switchText }} <button type="button" class="link" sc-camel-on-click="{{ toggle }}">{{ switchCta }}</button></p>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;startOn&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;login&quot;,&quot;register&quot;],&quot;default&quot;:&quot;login&quot;},&quot;showError&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+function ajtStored() { try { return window.localStorage.getItem('ajt-theme'); } catch (_) { return null; } }
+function ajtSystem() { try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { return 'light'; } }
+function themeVals(c) {
+  const pref = c.props.theme || 'auto';
+  const t = (c.state && c.state.theme) || (pref === 'auto' ? (ajtStored() || ajtSystem()) : pref);
+  const dark = t === 'dark';
+  return {
+    themeClass: 't-' + t,
+    isDark: dark,
+    isLight: !dark,
+    toggleTheme: () => {
+      const next = dark ? 'light' : 'dark';
+      try { window.localStorage.setItem('ajt-theme', next); } catch (_) {}
+      c.setState({ theme: next });
+    }
+  };
+}
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { mode: null, email: '', password: '', errors: {} };
+  }
+  renderVals() {
+    return Object.assign(this.baseVals(), themeVals(this));
+  }
+  baseVals() {
+    const s = this.state;
+    const mode = s.mode || this.props.startOn || 'login';
+    const reg = mode === 'register';
+    const e = s.errors;
+    return {
+      isRegister: reg,
+      isLogin: !reg,
+      title: reg ? 'Create your account' : 'Log in',
+      subtitle: reg ? 'Track every application and get AI help for each one.' : 'Welcome back. Pick up where you left off.',
+      cta: reg ? 'Create account' : 'Log in',
+      dividerText: reg ? 'or sign up with email' : 'or log in with email',
+      switchText: reg ? 'Already have an account?' : 'New here?',
+      switchCta: reg ? 'Log in' : 'Create an account',
+      email: s.email,
+      password: s.password,
+      emailErr: e.email || '',
+      passErr: e.password || '',
+      showPwHint: reg && !e.password,
+      emailClass: 'input' + (e.email ? ' err' : ''),
+      passClass: 'input' + (e.password ? ' err' : ''),
+      emailInvalid: !!e.email,
+      passInvalid: !!e.password,
+      showError: !!this.props.showError && !reg,
+      pwAutocomplete: reg ? 'new-password' : 'current-password',
+      setEmail: (ev) => this.setState({ email: ev.target.value, errors: Object.assign({}, this.state.errors, { email: '' }) }),
+      setPassword: (ev) => this.setState({ password: ev.target.value, errors: Object.assign({}, this.state.errors, { password: '' }) }),
+      toggle: () => this.setState({ mode: reg ? 'login' : 'register', errors: {} }),
+      submit: (ev) => {
+        const errs = {};
+        const em = this.state.email.trim();
+        const pw = this.state.password;
+        if (!em) errs.email = 'Enter your email.';
+        else if (!/^\S+@\S+\.\S+$/.test(em)) errs.email = 'Enter a valid email, like name@example.com.';
+        if (!pw) errs.password = 'Enter your password.';
+        else if (reg && pw.length < 8) errs.password = 'Use at least 8 characters.';
+        if (Object.keys(errs).length) {
+          ev.preventDefault();
+          this.setState({ errors: errs });
+        }
+      }
+    };
+  }
+}
+</script>
+
+
+</body></html>

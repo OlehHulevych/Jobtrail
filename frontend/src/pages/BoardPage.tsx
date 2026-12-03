@@ -8,23 +8,20 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { changeApplicationStatus, createApplication, listApplications } from '../api/applications'
+import { errorMessage } from '../api/errors'
 import AddApplicationModal from '../components/board/AddApplicationModal'
 import type { NewApplication } from '../components/board/AddApplicationModal'
 import { ApplicationCardOverlay } from '../components/board/ApplicationCard'
 import BoardColumn from '../components/board/BoardColumn'
-import { sampleApplications } from '../data/sampleApplications'
 import { STATUSES } from '../types/application'
-import type { Status } from '../types/application'
+import type { Application, Status } from '../types/application'
 
 const SKELETON_COUNTS = [2, 3, 2, 1, 1]
 
 function isStatus(value: unknown): value is Status {
   return STATUSES.some((s) => s === value)
-}
-
-function today() {
-  return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 function PlusIcon() {
@@ -48,10 +45,38 @@ const primaryButton =
   'inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-md:min-h-11'
 
 export default function BoardPage() {
-  const [applications, setApplications] = useState(sampleApplications)
+  const [applications, setApplications] = useState<Application[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [error, setError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
-  const [activeId, setActiveId] = useState<number | null>(null)
+  const [activeId, setActiveId] = useState<string | null>(null)
   const activeApplication = applications.find((a) => a.id === activeId)
+  // Cards with a status change still on its way to the backend.
+  const moving = useRef(new Set<string>())
+
+  useEffect(() => {
+    let ignore = false
+    listApplications()
+      .then((loaded) => {
+        if (!ignore) setApplications(loaded)
+      })
+      .catch((e) => {
+        if (ignore) return
+        setLoadFailed(true)
+        setError(errorMessage(e, "We couldn't load your applications. Please refresh the page."))
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  function replace(next: Application) {
+    setApplications((current) => current.map((a) => (a.id === next.id ? next : a)))
+  }
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -59,28 +84,46 @@ export default function BoardPage() {
     useSensor(KeyboardSensor, { keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] } }),
   )
 
-  function handleAdd(data: NewApplication) {
-    setApplications((current) => [{ id: Date.now(), ...data, date: today() }, ...current])
+  async function handleAdd({ status, ...data }: NewApplication) {
+    setError('')
+    let created = await createApplication(data)
+    // New applications start as Wishlist, so "Applied" takes a second request.
+    if (status === 'Applied') {
+      try {
+        created = await changeApplicationStatus(created.id, status)
+      } catch (e) {
+        setError(errorMessage(e, `${created.company} was added to Wishlist, but not marked Applied.`))
+      }
+    }
+    setApplications((current) => [created, ...current])
     setModalOpen(false)
   }
 
   function handleDragStart(event: DragStartEvent) {
-    setActiveId(Number(event.active.id))
+    setActiveId(String(event.active.id))
   }
 
-  function handleDragEnd(event: DragEndEvent) {
-    const id = Number(event.active.id)
+  async function handleDragEnd(event: DragEndEvent) {
+    const id = String(event.active.id)
     const target = event.over?.id
     setActiveId(null)
-    if (!isStatus(target)) return
-    setApplications((current) =>
-      current.map((a) =>
-        a.id === id && a.status !== target ? { ...a, status: target, date: today() } : a,
-      ),
-    )
+    const previous = applications.find((a) => a.id === id)
+    if (!isStatus(target) || !previous || previous.status === target) return
+    if (moving.current.has(id)) return
+
+    moving.current.add(id)
+    setError('')
+    replace({ ...previous, status: target })
+    try {
+      replace(await changeApplicationStatus(id, target))
+    } catch (e) {
+      replace(previous)
+      setError(errorMessage(e, `We couldn't move ${previous.company}. Please try again.`))
+    } finally {
+      moving.current.delete(id)
+    }
   }
-  const isLoading = false
-  const isEmpty = !isLoading && applications.length === 0
+  const isEmpty = !isLoading && !loadFailed && applications.length === 0
 
   const subtitle = isLoading
     ? 'Loading applications…'
@@ -102,6 +145,12 @@ export default function BoardPage() {
           </button>
         )}
       </header>
+
+      {error && (
+        <div role="alert" className="rounded-md bg-danger-subtle p-4 text-sm text-danger-text">
+          {error}
+        </div>
+      )}
 
       {isEmpty ? (
         <section className="flex flex-1 items-center justify-center rounded-md border border-dashed border-border-control bg-surface px-4 py-16">

@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { isAxiosError } from 'axios'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  changeApplicationStatus,
+  deleteApplication,
+  getApplication,
+  updateApplication,
+} from '../api/applications'
+import { errorMessage } from '../api/errors'
 import AiAssistant from '../components/detail/AiAssistant'
 import DeleteApplicationDialog from '../components/detail/DeleteApplicationDialog'
-import { sampleApplications } from '../data/sampleApplications'
 import { STATUSES } from '../types/application'
 import type { Application, Status } from '../types/application'
 
@@ -47,23 +54,77 @@ function ApplicationDetail({ application }: { application: Application }) {
   const [company, setCompany] = useState(application.company)
   const [position, setPosition] = useState(application.position)
   const [status, setStatus] = useState<Status>(application.status)
+  const [savedDescription, setSavedDescription] = useState(application.description ?? '')
+  const [savedStatus, setSavedStatus] = useState<Status>(application.status)
   const [url, setUrl] = useState(application.url ?? '')
   const [description, setDescription] = useState(application.description ?? '')
   const [notes, setNotes] = useState(application.notes ?? '')
   const [dirty, setDirty] = useState(false)
   const [savedLabel, setSavedLabel] = useState('All changes saved')
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  // Counts edits, so a save doesn't overwrite what was typed while it was running.
+  const edits = useRef(0)
 
   function edit<T>(setter: (value: T) => void) {
     return (value: T) => {
+      edits.current++
       setter(value)
       setDirty(true)
     }
   }
 
-  function handleSave() {
-    setDirty(false)
-    setSavedLabel('Saved just now')
+  async function handleSave() {
+    const editsAtStart = edits.current
+    const untouched = () => edits.current === editsAtStart
+    setSaving(true)
+    setError('')
+    try {
+      const saved = await updateApplication(application.id, {
+        company,
+        position,
+        url,
+        description,
+      })
+      setSavedDescription(saved.description ?? '')
+      if (untouched()) {
+        setCompany(saved.company)
+        setPosition(saved.position)
+        setUrl(saved.url ?? '')
+        setDescription(saved.description ?? '')
+      }
+      if (status !== savedStatus) {
+        try {
+          await changeApplicationStatus(application.id, status)
+          setSavedStatus(status)
+        } catch (e) {
+          if (untouched()) setStatus(savedStatus)
+          setError(errorMessage(e, "Your details were saved, but the status wasn't changed."))
+        }
+      }
+      if (untouched()) setDirty(false)
+      setSavedLabel('Saved just now')
+    } catch (e) {
+      setError(errorMessage(e, "We couldn't save your changes. Please try again."))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await deleteApplication(application.id)
+      navigate('/board')
+    } catch (e) {
+      setDeleteError(errorMessage(e, "We couldn't delete this application. Please try again."))
+      setDeleting(false)
+    }
   }
 
   return (
@@ -77,11 +138,11 @@ function ApplicationDetail({ application }: { application: Application }) {
         </div>
         <div className="flex items-center gap-4">
           <span role="status" className="text-[13px] leading-[18px] text-ink-muted">
-            {dirty ? 'Unsaved changes' : savedLabel}
+            {saving ? 'Saving…' : dirty ? 'Unsaved changes' : savedLabel}
           </span>
           <button
             type="button"
-            disabled={!dirty}
+            disabled={!dirty || saving}
             onClick={handleSave}
             className={`inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-sm border border-transparent bg-accent px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-ink-subtle max-md:min-h-11 ${focusRing}`}
           >
@@ -89,6 +150,12 @@ function ApplicationDetail({ application }: { application: Application }) {
           </button>
         </div>
       </header>
+
+      {error && (
+        <div role="alert" className="rounded-md bg-danger-subtle p-4 text-sm text-danger-text">
+          {error}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
@@ -204,9 +271,10 @@ function ApplicationDetail({ application }: { application: Application }) {
               rows={6}
               placeholder="Contacts, salary range, follow-up dates…"
               value={notes}
-              onChange={(e) => edit(setNotes)(e.target.value)}
+              onChange={(e) => setNotes(e.target.value)}
               className={`${inputBase} resize-y leading-[22px]`}
             />
+            <p className="text-xs text-ink-muted">Notes aren't saved yet.</p>
           </section>
 
           <div>
@@ -220,15 +288,22 @@ function ApplicationDetail({ application }: { application: Application }) {
           </div>
         </div>
 
-        <AiAssistant />
+        <AiAssistant
+          applicationId={application.id}
+          hasDescription={!!savedDescription.trim()}
+        />
       </div>
 
       {confirmOpen && (
         <DeleteApplicationDialog
           company={company}
           position={position}
-          onCancel={() => setConfirmOpen(false)}
-          onConfirm={() => navigate('/board')}
+          error={deleteError}
+          onCancel={() => {
+            setConfirmOpen(false)
+            setDeleteError('')
+          }}
+          onConfirm={handleDelete}
         />
       )}
     </>
@@ -236,17 +311,51 @@ function ApplicationDetail({ application }: { application: Application }) {
 }
 
 export default function ApplicationDetailPage() {
-  const { id } = useParams()
-  const application = sampleApplications.find((a) => String(a.id) === id)
+  const { id = '' } = useParams()
+  const [loaded, setLoaded] = useState<{
+    id: string
+    application: Application | null
+    error: string
+  } | null>(null)
 
-  if (!application) {
+  useEffect(() => {
+    let ignore = false
+    getApplication(id)
+      .then((application) => {
+        if (!ignore) setLoaded({ id, application, error: '' })
+      })
+      .catch((e) => {
+        if (ignore) return
+        // Unknown, malformed or someone else's id all count as "not found".
+        const missing = isAxiosError(e) && [400, 403, 404].includes(e.response?.status ?? 0)
+        const error = missing ? '' : "We couldn't load this application. Please refresh the page."
+        setLoaded({ id, application: null, error })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [id])
+
+  const current = loaded?.id === id ? loaded : null
+
+  if (!current?.application) {
     return (
       <>
         <BackLink />
-        <h1 className="text-2xl font-semibold">Application not found</h1>
+        {!current ? (
+          <p role="status" className="text-sm text-ink-muted">
+            Loading application…
+          </p>
+        ) : current.error ? (
+          <p role="alert" className="text-sm text-danger-text">
+            {current.error}
+          </p>
+        ) : (
+          <h1 className="text-2xl font-semibold">Application not found</h1>
+        )}
       </>
     )
   }
 
-  return <ApplicationDetail key={application.id} application={application} />
+  return <ApplicationDetail key={current.id} application={current.application} />
 }

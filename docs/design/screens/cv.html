@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>CV · AI Job Tracker</title>
+<script src="68c3cd5a-d844-4dae-aafa-a7a0d910d9d9"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+.t-light{color-scheme:light;--bg:#FAFAFA;--surface:#FFFFFF;--muted:#F4F4F5;--border:#E4E4E7;--border-control:#D4D4D8;--border-strong:#8A8A93;--border-hover:#A1A1AA;--ink:#18181B;--ink-muted:#52525B;--ink-subtle:#71717A;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#1D4ED8;--accent-text-hover:#1E40AF;--accent-subtle:#EFF4FF;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#B91C1C;--danger-subtle:#FEF2F2;--chart:#3F3F46;--scrim:rgba(24,24,27,.4);--shadow:rgba(24,24,27,.08)}
+.t-dark{color-scheme:dark;--bg:#09090B;--surface:#18181B;--muted:#27272A;--border:#303036;--border-control:#3F3F46;--border-strong:#71717A;--border-hover:#71717A;--ink:#FAFAFA;--ink-muted:#A1A1AA;--ink-subtle:#8B8B94;--on-accent:#FFFFFF;--accent:#2563EB;--accent-hover:#1D4ED8;--accent-text:#93C5FD;--accent-text-hover:#BFDBFE;--accent-subtle:#172554;--danger:#B91C1C;--danger-hover:#991B1B;--danger-text:#F87171;--danger-subtle:#2A1414;--chart:#A1A1AA;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.4)}
+button.nav{border:0;background:transparent;width:100%;cursor:pointer;text-align:left}
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:var(--ink)}a:hover{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .12s,border-color .12s}
+.btn-primary{background:var(--accent);color:var(--on-accent)}.btn-primary:hover{background:var(--accent-hover);color:var(--on-accent)}
+.input{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:400 14px/20px Inter,system-ui,sans-serif}
+.input:hover{border-color:var(--ink-muted)}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.input.err{border-color:var(--danger-text)}
+.input::placeholder{color:var(--ink-subtle)}
+.label{display:block;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.btn:focus-visible,.nav:focus-visible,.tag-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--ink-muted);text-decoration:none;font:500 14px/20px Inter,system-ui,sans-serif;white-space:nowrap}
+.nav:hover{background:var(--muted);color:var(--ink)}
+.nav.on{background:var(--accent-subtle);color:var(--accent-text)}
+.tag{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 4px 0 12px;border-radius:6px;background:var(--muted);border:1px solid var(--border);font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink)}
+.tag-x{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;border-radius:4px;background:transparent;color:var(--ink-muted);cursor:pointer}
+.tag-x:hover{background:var(--border);color:var(--ink)}
+.btn-secondary{background:var(--surface);color:var(--ink);border-color:var(--border-control)}.btn-secondary:hover{background:var(--muted);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink-muted)}.btn-ghost:hover{background:var(--muted);color:var(--ink)}
+.btn-danger-ghost{background:transparent;color:var(--danger-text)}.btn-danger-ghost:hover{background:var(--danger-subtle);color:var(--danger-text)}
+.btn-sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{background:var(--muted);color:var(--ink-subtle);border-color:var(--border);cursor:not-allowed}
+label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px 16px;border:1px dashed var(--border-strong);border-radius:8px;text-align:center;transition:background-color .12s,border-color .12s}
+.drop.is-over{background:var(--accent-subtle);border-color:var(--accent)}
+.chip-new{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px dashed var(--border-strong);background:var(--surface);color:var(--ink);font:500 13px/18px Inter,system-ui,sans-serif;cursor:pointer}
+.chip-new:hover{background:var(--muted)}
+.chip-new:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip-known{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--muted);color:var(--ink-muted);font:500 13px/18px Inter,system-ui,sans-serif}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite}
+@keyframes pulse{50%{opacity:.5}}
+.skel{background:var(--border);border-radius:4px;animation:pulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spin,.skel{animation:none}}
+.btn-danger{background:var(--danger);color:var(--on-accent)}.btn-danger:hover{background:var(--danger-hover);color:var(--on-accent)}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:6px;background:var(--muted);border:1px solid var(--border);font:500 13px/18px Inter,system-ui,sans-serif;color:var(--ink)}
+textarea.input{resize:vertical;line-height:22px}
+@media (max-width:768px){.shell{flex-direction:column}.side{width:100% !important;flex-direction:row !important;align-items:center;border-right:0 !important;border-bottom:1px solid var(--border);padding:8px 12px !important;gap:4px !important;overflow-x:auto}.side .brand{display:none}.side .navs{flex-direction:row !important}.side .bottom{margin-top:0 !important;margin-left:auto;flex-direction:row !important}.side .bottom .nav{width:auto}.main{padding:24px 16px !important}.panel{padding:16px !important}.btn,.input,.nav{min-height:44px}.tag-x{width:32px;height:32px}}
+</style>
+</helmet>
+<div class="shell {{ themeClass }}" style="display:flex;min-height:100vh;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)">
+  <aside class="side" style="width:232px;flex-shrink:0;display:flex;flex-direction:column;gap:24px;padding:24px 16px;background:var(--surface);border-right:1px solid var(--border)">
+    <a href="Board.dc.html" class="brand" style="margin:0 12px;font:600 16px/24px Inter,system-ui,sans-serif;text-decoration:none;color:var(--ink);white-space:nowrap">AI Job Tracker</a>
+    <nav aria-label="Main" class="navs" style="display:flex;flex-direction:column;gap:4px">
+      <a href="Board.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg><span>Board</span></a>
+      <a href="Dashboard.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"></path><path d="M6 16v-5"></path><path d="M11 16V6"></path><path d="M16 16v-8"></path></svg><span>Dashboard</span></a>
+      <a href="Profile.dc.html" class="nav on" aria-current="page"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path></svg><span>CV</span></a>
+    </nav>
+    <div class="bottom" style="margin-top:auto;display:flex;flex-direction:column;gap:4px">
+      <button type="button" class="nav" sc-camel-on-click="{{ toggleTheme }}" aria-pressed="{{ isDark }}"><sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></sc-if><sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><span>Dark mode</span></button>
+      <a href="Main.dc.html" class="nav"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"></path><path d="M10 17l-5-5 5-5"></path><path d="M5 12h11"></path></svg><span>Log out</span></a>
+    </div>
+  </aside>
+
+  <main class="main" style="flex:1;min-width:0;padding:32px 40px 64px;display:flex;flex-direction:column;gap:24px">
+    <header style="display:flex;flex-direction:column;gap:4px">
+      <h1 style="margin:0;font:600 24px/32px Inter,system-ui,sans-serif">CV</h1>
+      <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">The AI uses your CV to match you with each job ad.</p>
+    </header>
+
+    <div style="max-width:880px;display:flex;flex-direction:column;gap:16px">
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <section class="panel" aria-label="Add your CV" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:20px">
+          <div class="{{ dropClass }}" sc-camel-on-drag-over="{{ onDragOver }}" sc-camel-on-drag-leave="{{ onDragLeave }}" sc-camel-on-drop="{{ onDrop }}">
+            <svg width="28" height="28" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted)"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              <p style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">No CV yet</p>
+              <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Drag your CV here, or choose a file. PDF or DOCX, up to 5 MB.</p>
+            </div>
+            <label class="btn btn-primary">Choose file<input type="file" class="sr-only" accept=".pdf,.docx" sc-camel-on-change="{{ onFile }}"></label>
+          </div>
+
+          <sc-if value="{{ fileErr }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex;gap:8px;align-items:flex-start;padding:12px;border-radius:6px;background:var(--danger-subtle);color:var(--danger-text);font:400 14px/20px Inter,system-ui,sans-serif">
+              <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+              <span>{{ fileErr }}</span>
+            </div>
+          </sc-if>
+
+          <div role="separator" aria-label="or" style="display:flex;align-items:center;gap:12px;font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">
+            <span style="flex:1;height:1px;background:var(--border)"></span><span>or</span><span style="flex:1;height:1px;background:var(--border)"></span>
+          </div>
+
+          <sc-if value="{{ pasteClosed }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="btn btn-secondary" style="align-self:center" sc-camel-on-click="{{ openPaste }}">Paste CV text instead</button>
+          </sc-if>
+          <sc-if value="{{ pasteOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label class="label" for="cv-text">CV text</label>
+              <textarea id="cv-text" class="{{ pasteClass }}" rows="10" placeholder="Paste the full text of your CV…" value="{{ pasteText }}" sc-camel-on-change="{{ setPaste }}" aria-invalid="{{ pasteInvalid }}" aria-describedby="cv-text-msg"></textarea>
+              <p id="cv-text-msg" style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:{{ pasteMsgColor }}">{{ pasteMsg }}</p>
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ closePaste }}">Cancel</button>
+                <button type="button" class="btn btn-secondary" sc-camel-on-click="{{ usePaste }}">Use this text</button>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isUploading }}" hint-placeholder-val="{{ false }}">
+        <section class="panel" aria-busy="true" aria-label="Uploading CV" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted);flex-shrink:0"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path></svg>
+            <span style="flex:1;min-width:0;font:500 14px/20px Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ file.name }}</span>
+            <span role="status" style="font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">Uploading… {{ progressLabel }}</span>
+          </div>
+          <div role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}" style="height:4px;border-radius:2px;background:var(--muted);overflow:hidden"><div style="height:100%;background:var(--accent);width:{{ progressLabel }};transition:width .3s"></div></div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ hasFile }}" hint-placeholder-val="{{ true }}">
+        <section class="panel" aria-label="Your CV" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 16px 16px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+          <svg width="24" height="24" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--ink-muted);flex-shrink:0"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"></path><path d="M14 3v5h5"></path></svg>
+          <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column">
+            <span style="font:600 14px/20px Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ file.name }}</span>
+            <span style="font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ file.meta }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <label class="btn btn-ghost">Replace<input type="file" class="sr-only" accept=".pdf,.docx" sc-camel-on-change="{{ onFile }}"></label>
+            <button type="button" class="btn btn-danger-ghost" sc-camel-on-click="{{ askDelete }}">Delete</button>
+            <button type="button" class="btn btn-primary" disabled="{{ isAnalysing }}" sc-camel-on-click="{{ analyse }}">
+              <sc-if value="{{ isAnalysing }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg></sc-if>
+              {{ analyseLabel }}
+            </button>
+          </div>
+        </section>
+      </sc-if>
+
+      <div aria-live="polite" style="display:flex;flex-direction:column;gap:16px">
+        <sc-if value="{{ isReady }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:24px;border:1px dashed var(--border-control);border-radius:8px;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Your CV is uploaded. Click Analyse CV to get a summary, detected skills, experience highlights, strengths and gaps.</div>
+        </sc-if>
+
+        <sc-if value="{{ isAnalysing }}" hint-placeholder-val="{{ false }}">
+          <section class="panel" aria-busy="true" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px">
+            <p role="status" style="margin:0;font:500 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">Analysing your CV… this takes a few seconds.</p>
+            <div class="skel" style="height:14px;width:40%"></div>
+            <div class="skel" style="height:12px;width:92%"></div>
+            <div class="skel" style="height:12px;width:84%"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="skel" style="height:28px;width:72px"></div><div class="skel" style="height:28px;width:96px"></div><div class="skel" style="height:28px;width:64px"></div><div class="skel" style="height:28px;width:88px"></div></div>
+            <div class="skel" style="height:12px;width:70%"></div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display:flex;gap:8px;align-items:flex-start;padding:16px;border-radius:8px;background:var(--danger-subtle);color:var(--danger-text);font:400 14px/20px Inter,system-ui,sans-serif">
+            <svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+            <span>We couldn't analyse your CV. If it's a scanned image, upload a text-based PDF or DOCX, or paste the text. Then click Try again.</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isDone }}" hint-placeholder-val="{{ true }}">
+          <section class="panel" aria-labelledby="h-sum" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:8px">
+            <h2 id="h-sum" style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">Summary</h2>
+            <p style="margin:0;font:400 14px/22px Inter,system-ui,sans-serif">Frontend developer with about 5 years of React and TypeScript, focused on UI quality, design systems and accessible interfaces. Most recent work is on SaaS products for small teams.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="h-skl" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+              <h2 id="h-skl" style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">Detected skills</h2>
+              <span style="font:400 13px/18px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ skillCount }}</span>
+            </div>
+            <ul style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ skills }}" as="sk" hint-placeholder-count="14"><li class="pill">{{ sk.name }}</li></sc-for>
+            </ul>
+          </section>
+
+          <section class="panel" aria-labelledby="h-exp" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+            <h2 id="h-exp" style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">Experience highlights</h2>
+            <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+              <sc-for list="{{ experience }}" as="x" hint-placeholder-count="3">
+                <li style="display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:4px 16px;padding:12px 0;border-top:1px solid var(--border)">
+                  <span style="font:600 14px/20px Inter,system-ui,sans-serif">{{ x.role }} · {{ x.company }}</span>
+                  <span style="font:400 13px/20px Inter,system-ui,sans-serif;color:var(--ink-muted);font-variant-numeric:tabular-nums">{{ x.years }}</span>
+                  <span style="grid-column:1 / -1;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ x.note }}</span>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px">
+            <section class="panel" aria-labelledby="h-str" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+              <h2 id="h-str" style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">Strengths</h2>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font:400 14px/22px Inter,system-ui,sans-serif">
+                <li>Current, in-demand stack: React, TypeScript, Next.js</li>
+                <li>Design-system work, which few frontend CVs show</li>
+                <li>Clear one-page layout, newest role first</li>
+              </ul>
+            </section>
+            <section class="panel" aria-labelledby="h-gap" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
+              <h2 id="h-gap" style="margin:0;font:600 16px/24px Inter,system-ui,sans-serif">Gaps &amp; suggested improvements</h2>
+              <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font:400 14px/22px Inter,system-ui,sans-serif">
+                <li>Most bullets describe tasks, not results — add numbers (users, load time, conversion).</li>
+                <li>Testing is barely mentioned; add Jest or Playwright work if you have it.</li>
+                <li>No real-time or data-heavy work — common in the jobs you're tracking.</li>
+                <li>Add links to your portfolio and GitHub.</li>
+              </ul>
+            </section>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc" style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px var(--shadow);display:flex;flex-direction:column;gap:24px;padding:24px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h2 id="del-title" style="margin:0;font:600 18px/28px Inter,system-ui,sans-serif">Delete your CV?</h2>
+          <p id="del-desc" style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:var(--ink-muted)">{{ file.name }} and its analysis will be removed. Skills match on your applications won't work until you add a CV again.</p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ cancelDelete }}">Cancel</button>
+          <button type="button" class="btn btn-danger" sc-camel-on-click="{{ confirmDelete }}">Delete CV</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;auto&quot;,&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;auto&quot;},&quot;cvState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;no CV&quot;,&quot;uploading&quot;,&quot;uploaded&quot;,&quot;analysing&quot;,&quot;analysed&quot;,&quot;error&quot;],&quot;default&quot;:&quot;analysed&quot;},&quot;analysisFails&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1500}}">
+function ajtStored() { try { return window.localStorage.getItem('ajt-theme'); } catch (_) { return null; } }
+function ajtSystem() { try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (_) { return 'light'; } }
+function themeVals(c) {
+  const pref = c.props.theme || 'auto';
+  const t = (c.state && c.state.theme) || (pref === 'auto' ? (ajtStored() || ajtSystem()) : pref);
+  const dark = t === 'dark';
+  return {
+    themeClass: 't-' + t,
+    isDark: dark,
+    isLight: !dark,
+    toggleTheme: () => {
+      const next = dark ? 'light' : 'dark';
+      try { window.localStorage.setItem('ajt-theme', next); } catch (_) {}
+      c.setState({ theme: next });
+    }
+  };
+}
+const SEED = ['React', 'TypeScript', 'JavaScript', 'CSS', 'HTML', 'REST APIs', 'Git', 'Jest', 'Node.js', 'Figma'];
+const SKILLS = ['React', 'TypeScript', 'JavaScript', 'Next.js', 'HTML', 'CSS', 'Tailwind CSS', 'Storybook', 'Design systems', 'Accessibility', 'REST APIs', 'GraphQL', 'Git', 'Figma'];
+const EXPERIENCE = [
+  { role: 'Senior Frontend Developer', company: 'Brightwave Studio', years: '2023 – now', note: 'Led the move of the component library to TypeScript and Storybook, used across four products.' },
+  { role: 'Frontend Developer', company: 'Paperclip Apps', years: '2021 – 2023', note: 'Built the document editor UI and its REST API integration.' },
+  { role: 'Junior Web Developer', company: 'Northgate Agency', years: '2020 – 2021', note: 'Shipped marketing sites and booking flows for client projects.' }
+];
+const PRESET_FILE = { name: 'cv-frontend-2026.pdf', meta: 'PDF · 1.2 MB · Uploaded Nov 28' };
+const PRESET_MODE = { 'no CV': 'empty', 'uploading': 'uploading', 'uploaded': 'ready', 'analysing': 'analysing', 'analysed': 'done', 'error': 'error' };
+const MIN_PASTE = 200;
+function fmtSize(b) { return b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = { mode: null, file: null, progress: 0, fileErr: '', over: false, pasteOpen: false, pasteText: '', pasteErr: '', confirmOpen: false };
+  }
+  mode() { return this.state.mode || PRESET_MODE[this.props.cvState || 'analysed'] || 'done'; }
+  handleFile(file) {
+    if (!file) return;
+    const name = file.name || 'cv';
+    const ext = name.toLowerCase().split('.').pop();
+    if (ext !== 'pdf' && ext !== 'docx') { this.setState({ mode: 'empty', fileErr: name + ' isn\'t a PDF or DOCX. Save your CV in one of those formats and try again.', over: false }); return; }
+    if (file.size > 5 * 1024 * 1024) { this.setState({ mode: 'empty', fileErr: name + ' is ' + fmtSize(file.size) + '. Upload a file up to 5 MB.', over: false }); return; }
+    this.setState({ mode: 'uploading', file: { name: name, meta: ext.toUpperCase() + ' · ' + fmtSize(file.size) + ' · Uploaded just now' }, progress: 10, fileErr: '', over: false, pasteOpen: false });
+    [40, 75, 100].forEach((p, i) => setTimeout(() => {
+      if (this.state.mode !== 'uploading') return;
+      this.setState(p === 100 ? { mode: 'ready', progress: 100 } : { progress: p });
+    }, 350 * (i + 1)));
+  }
+  renderVals() {
+    return Object.assign(this.baseVals(), themeVals(this));
+  }
+  baseVals() {
+    const s = this.state;
+    const m = this.mode();
+    const hasFile = m === 'ready' || m === 'analysing' || m === 'done' || m === 'error';
+    const labels = { ready: 'Analyse CV', analysing: 'Analysing…', done: 'Analyse again', error: 'Try again' };
+    const presetUploading = !s.mode && m === 'uploading';
+    const progress = presetUploading ? 60 : s.progress;
+    const len = s.pasteText.trim().length;
+    return {
+      isEmpty: m === 'empty',
+      isUploading: m === 'uploading',
+      hasFile: hasFile,
+      isReady: m === 'ready',
+      isAnalysing: m === 'analysing',
+      isError: m === 'error',
+      isDone: m === 'done',
+      file: s.file || PRESET_FILE,
+      progress: progress,
+      progressLabel: progress + '%',
+      fileErr: s.fileErr,
+      dropClass: 'drop' + (s.over ? ' is-over' : ''),
+      analyseLabel: labels[m] || 'Analyse CV',
+      onFile: (ev) => { const f = ev.target.files && ev.target.files[0]; this.handleFile(f); try { ev.target.value = ''; } catch (_) {} },
+      onDragOver: (ev) => { ev.preventDefault(); if (!this.state.over) this.setState({ over: true }); },
+      onDragLeave: (ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) this.setState({ over: false }); },
+      onDrop: (ev) => { ev.preventDefault(); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (f) this.handleFile(f); else this.setState({ over: false }); },
+      analyse: () => {
+        this.setState({ mode: 'analysing' });
+        setTimeout(() => this.setState({ mode: this.props.analysisFails ? 'error' : 'done' }), 1800);
+      },
+      askDelete: () => this.setState({ confirmOpen: true }),
+      cancelDelete: () => this.setState({ confirmOpen: false }),
+      confirmDelete: () => this.setState({ mode: 'empty', file: null, fileErr: '', confirmOpen: false, pasteText: '', pasteOpen: false }),
+      confirmOpen: s.confirmOpen,
+      pasteOpen: s.pasteOpen,
+      pasteClosed: !s.pasteOpen,
+      openPaste: () => this.setState({ pasteOpen: true }),
+      closePaste: () => this.setState({ pasteOpen: false, pasteErr: '' }),
+      pasteText: s.pasteText,
+      setPaste: (ev) => this.setState({ pasteText: ev.target.value, pasteErr: '' }),
+      pasteClass: 'input' + (s.pasteErr ? ' err' : ''),
+      pasteInvalid: !!s.pasteErr,
+      pasteMsg: s.pasteErr || (len ? len.toLocaleString('en') + ' characters' : 'Plain text is fine — formatting doesn\'t matter.'),
+      pasteMsgColor: s.pasteErr ? 'var(--danger-text)' : 'var(--ink-muted)',
+      usePaste: () => {
+        const n = this.state.pasteText.trim().length;
+        if (n < MIN_PASTE) { this.setState({ pasteErr: n ? 'That looks too short for a CV. Paste the full text (at least ' + MIN_PASTE + ' characters).' : 'Paste your CV text first.' }); return; }
+        this.setState({ mode: 'ready', file: { name: 'Pasted CV text', meta: n.toLocaleString('en') + ' characters · Added just now' }, pasteOpen: false, pasteErr: '', fileErr: '' });
+      },
+      skills: SKILLS.map((n) => ({ name: n })),
+      skillCount: SKILLS.length + ' skills',
+      experience: EXPERIENCE
+    };
+  }
+}
+</script>
+
+
+</body></html>

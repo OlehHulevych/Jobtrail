@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Design tokens · AI Job Tracker</title>
+<script src="99c26a81-5348-4161-be4f-c47d9057c1d8"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style></style>
+<style>
+body{margin:0;background:#FFFFFF;color:#18181B;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.cap{margin:0;font:500 12px/16px Inter,system-ui,sans-serif;color:#52525B;text-transform:uppercase;letter-spacing:.04em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
+</helmet>
+<div style="width:1440px;min-height:2200px;box-sizing:border-box;padding:64px;display:flex;flex-direction:column;gap:56px;background:#FFFFFF;font-family:Inter,system-ui,sans-serif;color:#18181B">
+  <header style="display:flex;flex-direction:column;gap:8px;max-width:760px">
+    <h1 style="margin:0;font:600 32px/40px Inter,system-ui,sans-serif">Design tokens</h1>
+    <p style="margin:0;font:400 16px/24px Inter,system-ui,sans-serif;color:#52525B">Neutral zinc palette, one blue accent for primary actions and active states, red only for errors and destructive actions. Ready for React + Tailwind.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Color</h2>
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px">
+      <sc-for list="{{ colors }}" as="c" hint-placeholder-count="14">
+        <div style="display:flex;flex-direction:column;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden">
+          <div style="height:64px;background:{{ c.hex }};border-bottom:1px solid #E4E4E7"></div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:12px 16px">
+            <span style="font:600 14px/20px Inter,system-ui,sans-serif">{{ c.name }}</span>
+            <span class="mono" style="font-size:12px;line-height:16px;color:#52525B">{{ c.hex }} · {{ c.tw }}</span>
+            <span style="font:400 12px/16px Inter,system-ui,sans-serif;color:#52525B">{{ c.use }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:#52525B">Contrast on white: ink 17.7:1 · ink-muted 7.7:1 · ink-subtle 4.8:1 (use on white/bg only) · white on accent 5.2:1 · accent-text on accent-subtle 6.3:1 · danger 6.5:1 · input border strong 3.4:1.</p>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:56px">
+    <section style="display:flex;flex-direction:column;gap:24px">
+      <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Type · Inter</h2>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ type }}" as="t" hint-placeholder-count="7">
+          <div style="display:grid;grid-template-columns:120px minmax(0, 1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #E4E4E7">
+            <span class="mono" style="font-size:12px;line-height:16px;color:#52525B">{{ t.tw }}<br>{{ t.spec }}</span>
+            <span style="font-family:Inter,system-ui,sans-serif;font-size:{{ t.size }};line-height:{{ t.lh }};font-weight:{{ t.w }}">{{ t.sample }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:#52525B">Weights: 400 body, 500 labels and buttons, 600 headings and numbers. Tabular numbers for stats.</p>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:24px">
+      <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Spacing · 8px grid</h2>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ spacing }}" as="s" hint-placeholder-count="8">
+          <div style="display:grid;grid-template-columns:120px minmax(0, 1fr);gap:16px;align-items:center">
+            <span class="mono" style="font-size:12px;line-height:16px;color:#52525B">{{ s.tw }} · {{ s.px }}</span>
+            <div style="display:flex;align-items:center;gap:12px"><span style="display:block;height:16px;width:{{ s.px }};background:#3F3F46;border-radius:2px"></span><span style="font:400 12px/16px Inter,system-ui,sans-serif;color:#52525B">{{ s.use }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <h2 style="margin:16px 0 0;font:600 20px/28px Inter,system-ui,sans-serif">Shape, elevation, focus</h2>
+      <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px">
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:64px;border:1px solid #8A8A93;border-radius:6px"></div><span class="mono" style="font-size:12px;line-height:16px;color:#52525B">rounded-sm · 6px<br>inputs, buttons, tags</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:64px;border:1px solid #E4E4E7;border-radius:8px"></div><span class="mono" style="font-size:12px;line-height:16px;color:#52525B">rounded-md · 8px<br>cards, panels, modal</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:64px;border-radius:8px;background:#FFFFFF;border:1px solid #E4E4E7;box-shadow:0 8px 24px rgba(24,24,27,.08)"></div><span class="mono" style="font-size:12px;line-height:16px;color:#52525B">shadow-overlay<br>modal only</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:64px;border-radius:6px;border:1px solid #D4D4D8;outline:2px solid #2563EB;outline-offset:2px"></div><span class="mono" style="font-size:12px;line-height:16px;color:#52525B">focus ring<br>2px accent, offset 2</span></div>
+      </div>
+      <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:#52525B">Borders are always 1px. Controls 40px tall (44px on touch). Content max width 1040px; sidebar 232px; breakpoint 768px.</p>
+    </section>
+  </div>
+
+  <section style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">Dark theme</h2>
+      <p style="margin:0;font:400 14px/20px Inter,system-ui,sans-serif;color:#52525B">Same token names, different values. The app root gets <span class="mono" style="font-size:13px">.t-light</span> or <span class="mono" style="font-size:13px">.t-dark</span>; it follows the system setting until the user flips the sidebar toggle, then remembers the choice.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:16px">
+      <sc-for list="{{ darkColors }}" as="d" hint-placeholder-count="12">
+        <div style="display:flex;flex-direction:column;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));height:48px;border-bottom:1px solid #E4E4E7">
+            <div style="background:{{ d.light }}"></div>
+            <div style="background:{{ d.dark }}"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:12px 16px">
+            <span class="mono" style="font-size:13px;line-height:20px;font-weight:600">--{{ d.name }}</span>
+            <span class="mono" style="font-size:12px;line-height:16px;color:#52525B">{{ d.light }} → {{ d.dark }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:#52525B">Dark contrast on surface #18181B: ink 16.1:1 · ink-muted 7.0:1 · ink-subtle 5.2:1 · accent-text 9.1:1 · danger-text 5.6:1 · white on accent stays 5.2:1. The accent fill does not change between themes; only accent text gets lighter.</p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <h2 style="margin:0;font:600 20px/28px Inter,system-ui,sans-serif">tailwind.config.js</h2>
+    <pre class="mono" style="margin:0;padding:24px;background:#FAFAFA;border:1px solid #E4E4E7;border-radius:8px;font-size:13px;line-height:20px;color:#18181B;white-space:pre;overflow-x:auto">{{ config }}</pre>
+    <p style="margin:0;font:400 13px/18px Inter,system-ui,sans-serif;color:#52525B">Spacing uses Tailwind's default 4px scale — stick to even steps (2, 4, 6, 8, 12, 16) to stay on the 8px grid. Define the variables from the two colour tables in your global CSS under :root and .dark.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:2200}}">
+const CONFIG = [
+  '/** @type {import(\'tailwindcss\').Config} */',
+  'module.exports = {',
+  '  darkMode: \'class\', // .dark on <html>; default from prefers-color-scheme, saved in localStorage',
+  '  theme: {',
+  '    extend: {',
+  '      colors: {',
+  '        bg: \'var(--bg)\',',
+  '        surface: \'var(--surface)\',',
+  '        muted: \'var(--muted)\',',
+  '        border: { DEFAULT: \'var(--border)\', control: \'var(--border-control)\', strong: \'var(--border-strong)\', hover: \'var(--border-hover)\' },',
+  '        ink: { DEFAULT: \'var(--ink)\', muted: \'var(--ink-muted)\', subtle: \'var(--ink-subtle)\' },',
+  '        accent: { DEFAULT: \'var(--accent)\', hover: \'var(--accent-hover)\', subtle: \'var(--accent-subtle)\', text: \'var(--accent-text)\' },',
+  '        danger: { DEFAULT: \'var(--danger)\', hover: \'var(--danger-hover)\', subtle: \'var(--danger-subtle)\', text: \'var(--danger-text)\' },',
+  '        chart: \'var(--chart)\',',
+  '      },',
+  '      fontFamily: { sans: [\'Inter\', \'system-ui\', \'sans-serif\'] },',
+  '      fontSize: {',
+  '        xs: [\'12px\', \'16px\'], sm: [\'14px\', \'20px\'], base: [\'16px\', \'24px\'],',
+  '        lg: [\'18px\', \'28px\'], xl: [\'20px\', \'28px\'], \'2xl\': [\'24px\', \'32px\'], \'3xl\': [\'32px\', \'40px\'],',
+  '      },',
+  '      borderRadius: { sm: \'6px\', md: \'8px\' },',
+  '      boxShadow: { overlay: \'0 8px 24px rgba(24, 24, 27, 0.08)\' },',
+  '      ringColor: { DEFAULT: \'#2563EB\' },',
+  '    },',
+  '  },',
+  '};',
+  '',
+  '// Focus: focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+  '// Primary button: h-10 px-4 rounded-sm bg-accent text-white text-sm font-medium hover:bg-accent-hover'
+].join('\n');
+
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      config: CONFIG,
+      darkColors: [
+        { name: 'bg', light: '#FAFAFA', dark: '#09090B' },
+        { name: 'surface', light: '#FFFFFF', dark: '#18181B' },
+        { name: 'muted', light: '#F4F4F5', dark: '#27272A' },
+        { name: 'border', light: '#E4E4E7', dark: '#303036' },
+        { name: 'border-control', light: '#D4D4D8', dark: '#3F3F46' },
+        { name: 'border-strong', light: '#8A8A93', dark: '#71717A' },
+        { name: 'ink', light: '#18181B', dark: '#FAFAFA' },
+        { name: 'ink-muted', light: '#52525B', dark: '#A1A1AA' },
+        { name: 'ink-subtle', light: '#71717A', dark: '#8B8B94' },
+        { name: 'accent-text', light: '#1D4ED8', dark: '#93C5FD' },
+        { name: 'accent-subtle', light: '#EFF4FF', dark: '#172554' },
+        { name: 'danger-text', light: '#B91C1C', dark: '#F87171' },
+        { name: 'danger-subtle', light: '#FEF2F2', dark: '#2A1414' },
+        { name: 'chart', light: '#3F3F46', dark: '#A1A1AA' },
+        { name: 'scrim', light: 'rgba(24,24,27,.4)', dark: 'rgba(0,0,0,.6)' },
+        { name: 'accent', light: '#2563EB', dark: '#2563EB' }
+      ],
+      colors: [
+        { name: 'bg', hex: '#FAFAFA', tw: 'bg-bg', use: 'App background' },
+        { name: 'surface', hex: '#FFFFFF', tw: 'bg-surface', use: 'Cards, panels, sidebar, inputs' },
+        { name: 'muted', hex: '#F4F4F5', tw: 'bg-muted', use: 'Hover fills, tags, skeletons' },
+        { name: 'border', hex: '#E4E4E7', tw: 'border-border', use: 'Card and divider borders' },
+        { name: 'border-control', hex: '#D4D4D8', tw: 'border-border-control', use: 'Secondary buttons, dashed empties' },
+        { name: 'border-strong', hex: '#8A8A93', tw: 'border-border-strong', use: 'Input borders (3:1 non-text)' },
+        { name: 'ink', hex: '#18181B', tw: 'text-ink', use: 'Primary text, chart bars' },
+        { name: 'ink-muted', hex: '#52525B', tw: 'text-ink-muted', use: 'Secondary text, labels' },
+        { name: 'ink-subtle', hex: '#71717A', tw: 'text-ink-subtle', use: 'Dates, placeholders' },
+        { name: 'accent', hex: '#2563EB', tw: 'bg-accent', use: 'Primary buttons, focus ring' },
+        { name: 'accent-hover', hex: '#1D4ED8', tw: 'bg-accent-hover', use: 'Primary hover, active nav text' },
+        { name: 'accent-subtle', hex: '#EFF4FF', tw: 'bg-accent-subtle', use: 'Active nav, drop target' },
+        { name: 'danger', hex: '#B91C1C', tw: 'text-danger', use: 'Errors, destructive actions' },
+        { name: 'danger-subtle', hex: '#FEF2F2', tw: 'bg-danger-subtle', use: 'Error banners' }
+      ],
+      type: [
+        { tw: 'text-3xl', spec: '32/40 · 600', size: '32px', lh: '40px', w: 600, sample: 'Dashboard stat 14' },
+        { tw: 'text-2xl', spec: '24/32 · 600', size: '24px', lh: '32px', w: 600, sample: 'Page title' },
+        { tw: 'text-xl', spec: '20/28 · 600', size: '20px', lh: '28px', w: 600, sample: 'Section heading' },
+        { tw: 'text-base', spec: '16/24 · 600', size: '16px', lh: '24px', w: 600, sample: 'Panel heading' },
+        { tw: 'text-sm', spec: '14/20 · 400–500', size: '14px', lh: '20px', w: 400, sample: 'Body, inputs, buttons, card text' },
+        { tw: 'text-[13px]', spec: '13/18 · 400', size: '13px', lh: '18px', w: 400, sample: 'Helper and error messages' },
+        { tw: 'text-xs', spec: '12/16 · 400–500', size: '12px', lh: '16px', w: 400, sample: 'Dates, counts, captions' }
+      ],
+      spacing: [
+        { tw: '1', px: '4px', use: 'Icon to text, tight stacks' },
+        { tw: '2', px: '8px', use: 'Label to input, card gaps' },
+        { tw: '3', px: '12px', use: 'Card padding (y)' },
+        { tw: '4', px: '16px', use: 'Field gaps, card padding (x)' },
+        { tw: '6', px: '24px', use: 'Panel padding, section gaps' },
+        { tw: '8', px: '32px', use: 'Page padding (top)' },
+        { tw: '10', px: '40px', use: 'Page padding (x)' },
+        { tw: '16', px: '64px', use: 'Large empty states' }
+      ]
+    };
+  }
+}
+</script>
+
+
+</body></html>

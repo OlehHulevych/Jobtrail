@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { getCv } from '../../api/cv'
+import { errorMessage } from '../../api/errors'
+import { analyseMatch, getMatch } from '../../api/matches'
+import type { CvMatch } from '../../api/matches'
+import type { StoredCv } from '../../types/cv'
 
 type BlockKey = 'analysis' | 'skills' | 'questions'
 type BlockState = 'empty' | 'loading' | 'error' | 'done'
-
-// Sample value until the CV comes from the API. Set to false to see the "no CV" state.
-const HAS_CV = true
-
-const SAMPLE_CV_NAME = 'cv-frontend-2026.pdf'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -115,18 +115,12 @@ function Analysis() {
   )
 }
 
-const MATCHED = ['React', 'TypeScript', 'CSS', 'REST APIs', 'Git']
-const MISSING = ['WebSockets', 'Three.js', 'WebGL']
-const HIGHLIGHTS = [
-  'Your design-system work at Brightwave Studio — this team builds one shared UI for operators.',
-  "Any live or frequently updating data you've handled; the ad leads with real-time views.",
-  'REST API integration in your current role — move it into the first bullet.',
-  'Close work with designers; the ad asks for collaboration with design and hardware.',
-]
-
-function Skills() {
-  const total = MATCHED.length + MISSING.length
-  const percent = Math.round((MATCHED.length / total) * 100)
+function Skills({ match, cvName }: { match: CvMatch; cvName: string }) {
+  const matched = match.matchedSkills ?? []
+  const missing = match.missingSkills ?? []
+  const highlights = match.suggestions ?? []
+  const total = matched.length + missing.length
+  const percent = match.matchScore
   const tag =
     'inline-flex h-7 items-center gap-1.5 rounded-sm px-2.5 text-[13px] leading-[18px] font-medium'
 
@@ -136,7 +130,7 @@ function Skills() {
         <div className="flex flex-wrap items-baseline gap-3">
           <span className="text-3xl font-semibold tabular-nums">{percent}%</span>
           <span className="text-sm font-medium">
-            match · {MATCHED.length} of {total} required skills found in your CV
+            match · {matched.length} of {total} skills found in your CV
           </span>
         </div>
         <div
@@ -147,7 +141,7 @@ function Skills() {
           <div className="h-full bg-ink" style={{ width: `${percent}%` }} />
         </div>
         <p className="text-[13px] leading-[18px] text-ink-muted">
-          Compared with {SAMPLE_CV_NAME} ·{' '}
+          Compared with {cvName} ·{' '}
           <Link to="/cv" className={link}>
             View CV
           </Link>
@@ -156,9 +150,9 @@ function Skills() {
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-6">
         <div className="flex flex-col gap-2">
-          <SubHeading>Matched ({MATCHED.length})</SubHeading>
+          <SubHeading>Matched ({matched.length})</SubHeading>
           <ul className="flex flex-wrap gap-2">
-            {MATCHED.map((skill) => (
+            {matched.map((skill) => (
               <li key={skill} className={`${tag} border border-border bg-muted text-ink`}>
                 <svg
                   width="14"
@@ -179,9 +173,9 @@ function Skills() {
           </ul>
         </div>
         <div className="flex flex-col gap-2">
-          <SubHeading>Missing ({MISSING.length})</SubHeading>
+          <SubHeading>Missing ({missing.length})</SubHeading>
           <ul className="flex flex-wrap gap-2">
-            {MISSING.map((skill) => (
+            {missing.map((skill) => (
               <li
                 key={skill}
                 className={`${tag} border border-dashed border-border-strong bg-surface text-ink-muted`}
@@ -194,14 +188,16 @@ function Skills() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <SubHeading>What to highlight in your CV for this job</SubHeading>
-        <ol className="flex list-decimal flex-col gap-2 pl-5">
-          {HIGHLIGHTS.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ol>
-      </div>
+      {highlights.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <SubHeading>What to highlight in your CV for this job</SubHeading>
+          <ol className="flex list-decimal flex-col gap-2 pl-5">
+            {highlights.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   )
 }
@@ -223,19 +219,60 @@ function Questions() {
   )
 }
 
-const RESULT: Record<BlockKey, () => ReactNode> = {
+const RESULT: Record<Exclude<BlockKey, 'skills'>, () => ReactNode> = {
   analysis: () => <Analysis />,
-  skills: () => <Skills />,
   questions: () => <Questions />,
 }
 
-export default function AiAssistant() {
+interface AiAssistantProps {
+  applicationId: string
+  hasDescription: boolean
+}
+
+export default function AiAssistant({ applicationId, hasDescription }: AiAssistantProps) {
   const [states, setStates] = useState<Record<BlockKey, BlockState>>({
     analysis: 'empty',
     skills: 'empty',
     questions: 'empty',
   })
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  // undefined while loading, null when there is no CV.
+  const [cv, setCv] = useState<StoredCv | null | undefined>(undefined)
+  const [match, setMatch] = useState<CvMatch | null>(null)
+  const [skillsError, setSkillsError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const stored = await getCv()
+      const saved = stored ? await getMatch(applicationId, stored.id) : null
+      if (ignore) return
+      setCv(stored)
+      setMatch(saved)
+      if (saved) setStates((s) => ({ ...s, skills: 'done' }))
+    }
+    load().catch((e) => {
+      if (ignore) return
+      setSkillsError(errorMessage(e, "Couldn't load your skills match. Please refresh the page."))
+      setStates((s) => ({ ...s, skills: 'error' }))
+    })
+    return () => {
+      ignore = true
+    }
+  }, [applicationId])
+
+  async function generateMatch(cvId: string) {
+    setStates((s) => ({ ...s, skills: 'loading' }))
+    try {
+      setMatch(await analyseMatch(applicationId, cvId))
+      setStates((s) => ({ ...s, skills: 'done' }))
+    } catch (e) {
+      setSkillsError(
+        errorMessage(e, "Couldn't generate this right now. Check your connection and try again."),
+      )
+      setStates((s) => ({ ...s, skills: 'error' }))
+    }
+  }
 
   useEffect(() => {
     const pending = timers.current
@@ -243,6 +280,10 @@ export default function AiAssistant() {
   }, [])
 
   function generate(key: BlockKey) {
+    if (key === 'skills') {
+      if (cv) generateMatch(cv.id)
+      return
+    }
     setStates((s) => ({ ...s, [key]: 'loading' }))
     timers.current.push(setTimeout(() => setStates((s) => ({ ...s, [key]: 'done' })), 1600))
   }
@@ -266,8 +307,10 @@ export default function AiAssistant() {
       </div>
 
       {BLOCKS.map((block) => {
-        const needsCv = block.key === 'skills' && !HAS_CV
-        const state: BlockState = needsCv && states[block.key] !== 'loading' ? 'empty' : states[block.key]
+        const isSkills = block.key === 'skills'
+        const needsCv = isSkills && cv === null
+        const needsDescription = isSkills && !!cv && !hasDescription
+        const state = states[block.key]
         const loading = state === 'loading'
 
         return (
@@ -286,7 +329,7 @@ export default function AiAssistant() {
               </div>
               <button
                 type="button"
-                disabled={loading || needsCv}
+                disabled={loading || (isSkills && (!cv || !hasDescription))}
                 onClick={() => generate(block.key)}
                 className={`inline-flex min-h-8 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border-control bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle max-md:min-h-11 ${focusRing}`}
               >
@@ -298,7 +341,11 @@ export default function AiAssistant() {
             <div aria-live="polite">
               {state === 'empty' && (
                 <div className="rounded-sm border border-dashed border-border-control p-4 text-sm text-ink-muted">
-                  {needsCv ? 'Upload your CV first to see how it matches this job.' : block.emptyText}
+                  {needsCv
+                    ? 'Upload your CV first to see how it matches this job.'
+                    : needsDescription
+                      ? 'Add the job description and save it to see how your CV matches.'
+                      : block.emptyText}
                   {needsCv && (
                     <>
                       {' '}
@@ -339,11 +386,18 @@ export default function AiAssistant() {
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 8v5M12 16h.01" />
                   </svg>
-                  <span>Couldn't generate this right now. Check your connection and try again.</span>
+                  <span>
+                    {isSkills
+                      ? skillsError
+                      : "Couldn't generate this right now. Check your connection and try again."}
+                  </span>
                 </div>
               )}
 
-              {state === 'done' && RESULT[block.key]()}
+              {state === 'done' &&
+                (block.key !== 'skills'
+                  ? RESULT[block.key]()
+                  : match && cv && <Skills match={match} cvName={cv.originalName} />)}
             </div>
           </article>
         )

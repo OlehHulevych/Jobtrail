@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 interface DeleteApplicationDialogProps {
   company: string
   position: string
+  error: string
   onCancel: () => void
   onConfirm: () => void
 }
@@ -13,6 +14,7 @@ const focusRing =
 export default function DeleteApplicationDialog({
   company,
   position,
+  error,
   onCancel,
   onConfirm,
 }: DeleteApplicationDialogProps) {
@@ -40,6 +42,11 @@ export default function DeleteApplicationDialog({
           <p id="del-desc" className="text-sm text-ink-muted">
             {company} · {position}, its notes and AI results will be removed. This can't be undone.
           </p>
+          {error && (
+            <p role="alert" className="text-sm text-danger-text">
+              {error}
+            </p>
+          )}
         </div>
         <div className="flex justify-end gap-2">
           <button
