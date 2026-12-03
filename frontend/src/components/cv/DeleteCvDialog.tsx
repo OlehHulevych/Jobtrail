@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 interface DeleteCvDialogProps {
   fileName: string
+  error: string
   onCancel: () => void
   onConfirm: () => void
 }
@@ -9,7 +10,7 @@ interface DeleteCvDialogProps {
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-export default function DeleteCvDialog({ fileName, onCancel, onConfirm }: DeleteCvDialogProps) {
+export default function DeleteCvDialog({ fileName, error, onCancel, onConfirm }: DeleteCvDialogProps) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onCancel()
@@ -35,6 +36,11 @@ export default function DeleteCvDialog({ fileName, onCancel, onConfirm }: Delete
             {fileName} and its analysis will be removed. Skills match on your applications won't
             work until you add a CV again.
           </p>
+          {error && (
+            <p role="alert" className="text-sm text-danger-text">
+              {error}
+            </p>
+          )}
         </div>
         <div className="flex justify-end gap-2">
           <button

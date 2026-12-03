@@ -1,16 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import { isAxiosError } from 'axios'
+import { analyseCv, deleteCv, getCv, getCvReview, uploadCv } from '../api/cv'
 import CvAnalysisResult from '../components/cv/CvAnalysisResult'
 import CvDropZone from '../components/cv/CvDropZone'
 import DeleteCvDialog from '../components/cv/DeleteCvDialog'
-import type { CvFile, CvStatus } from '../types/cv'
+import type { CvFile, CvReview, CvStatus } from '../types/cv'
 
 const MAX_SIZE = 5 * 1024 * 1024
-
-const SAMPLE_FILE: CvFile = {
-  name: 'cv-frontend-2026.pdf',
-  meta: 'PDF · 1.2 MB · Uploaded Nov 28',
-}
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -47,65 +44,104 @@ function FileIcon({ size, strokeWidth }: { size: number; strokeWidth: number }) 
 }
 
 export default function CvPage() {
-  const [status, setStatus] = useState<CvStatus>('done')
-  const [file, setFile] = useState<CvFile | null>(SAMPLE_FILE)
+  const [status, setStatus] = useState<CvStatus>('loading')
+  const [file, setFile] = useState<CvFile | null>(null)
+  const [review, setReview] = useState<CvReview | null>(null)
   const [progress, setProgress] = useState(0)
   const [fileError, setFileError] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  // Bumped on every new action, so a late response from an earlier one is ignored.
+  const requestId = useRef(0)
 
   useEffect(() => {
-    const pending = timers.current
-    return () => pending.forEach(clearTimeout)
+    const id = ++requestId.current
+    getCv()
+      .then(async (cv) => {
+        // A failed review request still shows the CV, ready to be analysed.
+        const saved = cv ? await getCvReview(cv.id).catch(() => null) : null
+        if (id !== requestId.current) return
+        if (!cv) {
+          setStatus('empty')
+          return
+        }
+        const uploaded = new Date(cv.createdAt).toLocaleDateString('en', {
+          month: 'short',
+          day: 'numeric',
+        })
+        setFile({ id: cv.id, name: cv.originalName, meta: `PDF · Uploaded ${uploaded}` })
+        setReview(saved)
+        setStatus(cv.extractionStatus === 'FAILED' ? 'error' : saved ? 'done' : 'ready')
+      })
+      .catch(() => {
+        if (id !== requestId.current) return
+        setFileError("We couldn't load your CV. Please refresh the page.")
+        setStatus('empty')
+      })
   }, [])
 
-  function later(fn: () => void, ms: number) {
-    timers.current.push(setTimeout(fn, ms))
-  }
-
-  function analyse() {
+  async function analyse() {
+    if (!file) return
+    const id = ++requestId.current
     setStatus('analysing')
-    later(() => setStatus('done'), 1800)
+    try {
+      const result = await analyseCv(file.id)
+      if (id !== requestId.current) return
+      setReview(result)
+      setStatus('done')
+    } catch {
+      if (id === requestId.current) setStatus('error')
+    }
   }
 
-  function handleFile(picked: File) {
+  function reset(error: string) {
+    requestId.current++
+    setStatus('empty')
+    setFile(null)
+    setReview(null)
+    setFileError(error)
+  }
+
+  async function handleFile(picked: File) {
     const ext = picked.name.toLowerCase().split('.').pop()
     if (ext !== 'pdf' && ext !== 'docx') {
-      setStatus('empty')
-      setFile(null)
-      setFileError(
+      reset(
         `${picked.name} isn't a PDF or DOCX. Save your CV in one of those formats and try again.`,
       )
       return
     }
     if (picked.size > MAX_SIZE) {
-      setStatus('empty')
-      setFile(null)
-      setFileError(`${picked.name} is ${formatSize(picked.size)}. Upload a file up to 5 MB.`)
+      reset(`${picked.name} is ${formatSize(picked.size)}. Upload a file up to 5 MB.`)
       return
     }
+    const id = ++requestId.current
+    const meta = `${ext.toUpperCase()} · ${formatSize(picked.size)} · Uploaded just now`
     setFileError('')
-    setFile({
-      name: picked.name,
-      meta: `${ext.toUpperCase()} · ${formatSize(picked.size)} · Uploaded just now`,
-    })
+    setReview(null)
+    setFile({ id: '', name: picked.name, meta })
     setStatus('uploading')
-    setProgress(10)
-    later(() => setProgress(40), 350)
-    later(() => setProgress(75), 700)
-    later(() => {
-      setProgress(100)
-      setStatus('ready')
-    }, 1050)
+    setProgress(0)
+    try {
+      const uploaded = await uploadCv(picked, (percent) => {
+        if (id === requestId.current) setProgress(percent)
+      })
+      if (id !== requestId.current) return
+      setFile({ id: uploaded.id, name: uploaded.originalName, meta })
+      setStatus(uploaded.extractionStatus === 'FAILED' ? 'error' : 'ready')
+    } catch (e) {
+      if (id !== requestId.current) return
+      const message = isAxiosError(e) ? e.response?.data : null
+      reset(
+        typeof message === 'string' && message
+          ? message
+          : `We couldn't upload ${picked.name}. Please try again.`,
+      )
+    }
   }
 
-  function handlePaste(text: string) {
-    setFileError('')
-    setFile({
-      name: 'Pasted CV text',
-      meta: `${text.length.toLocaleString('en')} characters · Added just now`,
-    })
-    setStatus('ready')
+  function handlePaste() {
+    reset("Pasted text isn't supported yet. Upload a PDF instead.")
   }
 
   function handleReplace(e: ChangeEvent<HTMLInputElement>) {
@@ -114,11 +150,19 @@ export default function CvPage() {
     if (picked) handleFile(picked)
   }
 
-  function handleDelete() {
-    setFile(null)
-    setFileError('')
-    setStatus('empty')
-    setConfirmOpen(false)
+  async function handleDelete() {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await deleteCv()
+      reset('')
+      setConfirmOpen(false)
+    } catch {
+      setDeleteError("We couldn't delete your CV. Please try again.")
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const hasFile = file !== null && status !== 'empty' && status !== 'uploading'
@@ -280,14 +324,18 @@ export default function CvPage() {
             </div>
           )}
 
-          {status === 'done' && <CvAnalysisResult />}
+          {status === 'done' && review && <CvAnalysisResult review={review} />}
         </div>
       </div>
 
       {confirmOpen && file && (
         <DeleteCvDialog
           fileName={file.name}
-          onCancel={() => setConfirmOpen(false)}
+          error={deleteError}
+          onCancel={() => {
+            setConfirmOpen(false)
+            setDeleteError('')
+          }}
           onConfirm={handleDelete}
         />
       )}

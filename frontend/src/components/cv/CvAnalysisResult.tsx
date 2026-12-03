@@ -1,55 +1,5 @@
 import type { ReactNode } from 'react'
-
-const SKILLS = [
-  'React',
-  'TypeScript',
-  'JavaScript',
-  'Next.js',
-  'HTML',
-  'CSS',
-  'Tailwind CSS',
-  'Storybook',
-  'Design systems',
-  'Accessibility',
-  'REST APIs',
-  'GraphQL',
-  'Git',
-  'Figma',
-]
-
-const EXPERIENCE = [
-  {
-    role: 'Senior Frontend Developer',
-    company: 'Brightwave Studio',
-    years: '2023 – now',
-    note: 'Led the move of the component library to TypeScript and Storybook, used across four products.',
-  },
-  {
-    role: 'Frontend Developer',
-    company: 'Paperclip Apps',
-    years: '2021 – 2023',
-    note: 'Built the document editor UI and its REST API integration.',
-  },
-  {
-    role: 'Junior Web Developer',
-    company: 'Northgate Agency',
-    years: '2020 – 2021',
-    note: 'Shipped marketing sites and booking flows for client projects.',
-  },
-]
-
-const STRENGTHS = [
-  'Current, in-demand stack: React, TypeScript, Next.js',
-  'Design-system work, which few frontend CVs show',
-  'Clear one-page layout, newest role first',
-]
-
-const GAPS = [
-  'Most bullets describe tasks, not results — add numbers (users, load time, conversion).',
-  'Testing is barely mentioned; add Jest or Playwright work if you have it.',
-  "No real-time or data-heavy work — common in the jobs you're tracking.",
-  'Add links to your portfolio and GitHub.',
-]
+import type { CvReview } from '../../types/cv'
 
 function Panel({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -65,25 +15,21 @@ function Panel({ id, children }: { id: string; children: ReactNode }) {
 function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-[22px]">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
       ))}
     </ul>
   )
 }
 
-export default function CvAnalysisResult() {
+export default function CvAnalysisResult({ review }: { review: CvReview }) {
   return (
     <>
       <Panel id="h-sum">
         <h2 id="h-sum" className="text-base font-semibold">
           Summary
         </h2>
-        <p className="text-sm leading-[22px]">
-          Frontend developer with about 5 years of React and TypeScript, focused on UI quality,
-          design systems and accessible interfaces. Most recent work is on SaaS products for small
-          teams.
-        </p>
+        <p className="text-sm leading-[22px]">{review.summary}</p>
       </Panel>
 
       <Panel id="h-skl">
@@ -91,10 +37,10 @@ export default function CvAnalysisResult() {
           <h2 id="h-skl" className="text-base font-semibold">
             Detected skills
           </h2>
-          <span className="text-[13px] leading-[18px] text-ink-muted">{SKILLS.length} skills</span>
+          <span className="text-[13px] leading-[18px] text-ink-muted">{review.skills.length} skills</span>
         </div>
         <ul className="flex flex-wrap gap-2">
-          {SKILLS.map((skill) => (
+          {review.skills.map((skill) => (
             <li
               key={skill}
               className="inline-flex h-7 items-center rounded-sm border border-border bg-muted px-2.5 text-[13px] leading-[18px] font-medium text-ink"
@@ -110,13 +56,13 @@ export default function CvAnalysisResult() {
           Experience highlights
         </h2>
         <ul className="flex flex-col">
-          {EXPERIENCE.map((x) => (
+          {review.experience.map((x, i) => (
             <li
-              key={x.role}
+              key={i}
               className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-border py-3"
             >
               <span className="text-sm font-semibold">
-                {x.role} · {x.company}
+                {[x.role, x.company].filter(Boolean).join(' · ')}
               </span>
               <span className="text-[13px] leading-5 text-ink-muted tabular-nums">{x.years}</span>
               <span className="col-span-full text-sm text-ink-muted">{x.note}</span>
@@ -130,13 +76,13 @@ export default function CvAnalysisResult() {
           <h2 id="h-str" className="text-base font-semibold">
             Strengths
           </h2>
-          <BulletList items={STRENGTHS} />
+          <BulletList items={review.strengths} />
         </Panel>
         <Panel id="h-gap">
           <h2 id="h-gap" className="text-base font-semibold">
             Gaps &amp; suggested improvements
           </h2>
-          <BulletList items={GAPS} />
+          <BulletList items={review.gaps} />
         </Panel>
       </div>
     </>
