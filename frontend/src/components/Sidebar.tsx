@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { logout } from '../api/auth'
 import { useTheme } from '../hooks/useTheme'
 
 const itemBase =
@@ -63,6 +64,12 @@ const navItems = [
 export default function Sidebar() {
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
+  const navigate = useNavigate()
+
+  async function handleLogout() {
+    await logout()
+    navigate('/login', { replace: true })
+  }
 
   return (
     <aside className="flex w-58 shrink-0 flex-col gap-6 border-r border-border bg-surface px-4 py-6 max-md:w-full max-md:flex-row max-md:items-center max-md:gap-1 max-md:overflow-x-auto max-md:border-r-0 max-md:border-b max-md:px-3 max-md:py-2">
@@ -102,14 +109,14 @@ export default function Sidebar() {
           )}
           <span>Dark mode</span>
         </button>
-        <Link to="/login" className={itemBase}>
+        <button type="button" className={itemBase} onClick={handleLogout}>
           <Icon>
             <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />
             <path d="M10 17l-5-5 5-5" />
             <path d="M5 12h11" />
           </Icon>
           <span>Log out</span>
-        </Link>
+        </button>
       </div>
     </aside>
   )

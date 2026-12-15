@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import RequireAuth from './components/RequireAuth'
 import AppLayout from './layouts/AppLayout'
 import ApplicationDetailPage from './pages/ApplicationDetailPage'
 import BoardPage from './pages/BoardPage'
@@ -13,7 +14,11 @@ const router = createBrowserRouter([
   { path: '/auth/github/callback', element: <GithubCallbackPage /> },
   { path: '*', element: <NotFoundPage /> },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       { path: '/', element: <Navigate to="/board" replace /> },
       { path: '/board', element: <BoardPage /> },

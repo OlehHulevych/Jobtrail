@@ -49,6 +49,18 @@ export async function githubRegister(code: string): Promise<void> {
   await apiClient.post('/api/auth/github/register', { code })
 }
 
+// Tokens are cleared even if the request fails, so the user is always logged out here.
+export async function logout(): Promise<void> {
+  const refreshToken = getRefreshToken()
+  clearTokens()
+  if (!refreshToken) return
+  try {
+    await apiClient.post('/api/auth/logout', { refreshToken })
+  } catch {
+    // The refresh token stays valid on the backend until it expires.
+  }
+}
+
 export async function register(name: string, email: string, password: string): Promise<void> {
   await apiClient.post('/api/auth/register', { name, email, password })
 }
