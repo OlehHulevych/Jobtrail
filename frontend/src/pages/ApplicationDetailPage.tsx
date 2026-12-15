@@ -10,6 +10,7 @@ import {
 import { errorMessage } from '../api/errors'
 import AiAssistant from '../components/detail/AiAssistant'
 import DeleteApplicationDialog from '../components/detail/DeleteApplicationDialog'
+import NotesPanel from '../components/detail/NotesPanel'
 import { STATUSES } from '../types/application'
 import type { Application, Status } from '../types/application'
 
@@ -58,7 +59,6 @@ function ApplicationDetail({ application }: { application: Application }) {
   const [savedStatus, setSavedStatus] = useState<Status>(application.status)
   const [url, setUrl] = useState(application.url ?? '')
   const [description, setDescription] = useState(application.description ?? '')
-  const [notes, setNotes] = useState(application.notes ?? '')
   const [dirty, setDirty] = useState(false)
   const [savedLabel, setSavedLabel] = useState('All changes saved')
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -262,20 +262,7 @@ function ApplicationDetail({ application }: { application: Application }) {
             </div>
           </section>
 
-          <section aria-labelledby="h-notes" className={panel}>
-            <h2 id="h-notes" className="text-base font-semibold">
-              <label htmlFor="d-notes">Notes</label>
-            </h2>
-            <textarea
-              id="d-notes"
-              rows={6}
-              placeholder="Contacts, salary range, follow-up dates…"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className={`${inputBase} resize-y leading-[22px]`}
-            />
-            <p className="text-xs text-ink-muted">Notes aren't saved yet.</p>
-          </section>
+          <NotesPanel applicationId={application.id} initialNotes={application.notes ?? []} />
 
           <div>
             <button

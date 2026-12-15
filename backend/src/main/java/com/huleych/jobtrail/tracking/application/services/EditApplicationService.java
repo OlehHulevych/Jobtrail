@@ -6,6 +6,7 @@ import com.huleych.jobtrail.tracking.web.EditApplicationRequest;
 import com.huleych.jobtrail.tracking.web.JobApplicationResponse;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -30,6 +31,7 @@ public class EditApplicationService {
                 application.getJobDescription(),
                 application.getStatus(),
                 application.getAppliedAt(),
-                application.getCreatedAt());
+                application.getCreatedAt(),
+                List.of());
     }
 }

@@ -1,5 +1,5 @@
 import { STATUSES } from '../types/application'
-import type { Application, Status } from '../types/application'
+import type { Application, Note, Status } from '../types/application'
 import { apiClient } from './client'
 
 type ApiStatus = Uppercase<Status> | 'WITHDRAWN'
@@ -13,6 +13,13 @@ interface ApplicationResponse {
   status: ApiStatus
   appliedAt: string | null
   createdAt: string
+  notes: NoteResponse[]
+}
+
+interface NoteResponse {
+  id: string
+  value: string
+  createdAt: string
 }
 
 const toApiStatus = (status: Status) => status.toUpperCase() as Uppercase<Status>
@@ -22,6 +29,12 @@ function formatDate(value: string) {
   const date = new Date(value.includes('T') ? value : `${value}T00:00`)
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
+
+const toNote = (note: NoteResponse): Note => ({
+  id: note.id,
+  value: note.value,
+  createdAt: note.createdAt,
+})
 
 // Returns null for withdrawn applications: the board has no column for them.
 function toApplication(response: ApplicationResponse): Application | null {
@@ -36,6 +49,7 @@ function toApplication(response: ApplicationResponse): Application | null {
     description: response.jobDescription ?? undefined,
     date: formatDate(date),
     status,
+    notes: response.notes?.map(toNote),
   }
 }
 
@@ -85,4 +99,14 @@ export async function updateApplication(
 
 export async function deleteApplication(id: string): Promise<void> {
   await apiClient.delete(`/api/applications/${id}`)
+}
+
+// Returns all notes of the application, oldest first.
+export async function addNote(id: string, value: string): Promise<Note[]> {
+  const { data } = await apiClient.post<ApplicationResponse>(`/api/applications/${id}/notes`, { value })
+  return data.notes.map(toNote)
+}
+
+export async function deleteNote(id: string, noteId: string): Promise<void> {
+  await apiClient.delete(`/api/applications/${id}/notes/${noteId}`)
 }

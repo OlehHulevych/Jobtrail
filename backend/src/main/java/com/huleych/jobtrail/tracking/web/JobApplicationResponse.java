@@ -4,6 +4,7 @@ import com.huleych.jobtrail.tracking.domain.enums.ApplicationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record JobApplicationResponse(
@@ -14,5 +15,6 @@ public record JobApplicationResponse(
         String jobDescription,
         ApplicationStatus status,
         LocalDate appliedAt,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        List<NoteResponse> notes) {
 }

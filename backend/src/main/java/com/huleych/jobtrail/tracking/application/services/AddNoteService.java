@@ -6,6 +6,7 @@ import com.huleych.jobtrail.tracking.domain.exceptions.ApplicationNotFoundExcept
 import com.huleych.jobtrail.tracking.domain.exceptions.NotApplicationOwnerException;
 import com.huleych.jobtrail.tracking.web.AddNoteRequest;
 import com.huleych.jobtrail.tracking.web.JobApplicationResponse;
+import com.huleych.jobtrail.tracking.web.NoteResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +38,9 @@ public class AddNoteService {
                 saved.getJobDescription(),
                 saved.getStatus(),
                 saved.getAppliedAt(),
-                saved.getCreatedAt());
+                saved.getCreatedAt(),
+                saved.getNotes().stream()
+                        .map(note -> new NoteResponse(note.getId(), note.getValue(), note.getCreatedAt()))
+                        .toList());
     }
 }

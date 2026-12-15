@@ -105,10 +105,8 @@ export default function CvPage() {
 
   async function handleFile(picked: File) {
     const ext = picked.name.toLowerCase().split('.').pop()
-    if (ext !== 'pdf' && ext !== 'docx') {
-      reset(
-        `${picked.name} isn't a PDF or DOCX. Save your CV in one of those formats and try again.`,
-      )
+    if (ext !== 'pdf') {
+      reset(`${picked.name} isn't a PDF. Save your CV as a PDF and try again.`)
       return
     }
     if (picked.size > MAX_SIZE) {
@@ -138,10 +136,6 @@ export default function CvPage() {
           : `We couldn't upload ${picked.name}. Please try again.`,
       )
     }
-  }
-
-  function handlePaste() {
-    reset("Pasted text isn't supported yet. Upload a PDF instead.")
   }
 
   function handleReplace(e: ChangeEvent<HTMLInputElement>) {
@@ -177,7 +171,7 @@ export default function CvPage() {
 
       <div className="flex max-w-220 flex-col gap-4">
         {status === 'empty' && (
-          <CvDropZone error={fileError} onFile={handleFile} onPaste={handlePaste} />
+          <CvDropZone error={fileError} onFile={handleFile} />
         )}
 
         {status === 'uploading' && file && (
@@ -226,7 +220,7 @@ export default function CvPage() {
                 Replace
                 <input
                   type="file"
-                  accept=".pdf,.docx"
+                  accept=".pdf"
                   onChange={handleReplace}
                   className="sr-only"
                 />
@@ -318,8 +312,8 @@ export default function CvPage() {
                 <path d="M12 8v5M12 16h.01" />
               </svg>
               <span>
-                We couldn't analyse your CV. If it's a scanned image, upload a text-based PDF or
-                DOCX, or paste the text. Then click Try again.
+                We couldn't analyse your CV. If it's a scanned image, upload a text-based PDF.
+                Then click Try again.
               </span>
             </div>
           )}

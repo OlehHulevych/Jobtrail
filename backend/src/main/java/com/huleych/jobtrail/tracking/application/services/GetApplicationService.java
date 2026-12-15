@@ -5,6 +5,7 @@ import com.huleych.jobtrail.tracking.infrastructure.repository.JobApplicationRep
 import com.huleych.jobtrail.tracking.domain.exceptions.ApplicationNotFoundException;
 import com.huleych.jobtrail.tracking.domain.exceptions.NotApplicationOwnerException;
 import com.huleych.jobtrail.tracking.web.JobApplicationResponse;
+import com.huleych.jobtrail.tracking.web.NoteResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,9 @@ public class GetApplicationService {
                 application.getJobDescription(),
                 application.getStatus(),
                 application.getAppliedAt(),
-                application.getCreatedAt());
+                application.getCreatedAt(),
+                application.getNotes().stream()
+                        .map(note -> new NoteResponse(note.getId(), note.getValue(), note.getCreatedAt()))
+                        .toList());
     }
 }

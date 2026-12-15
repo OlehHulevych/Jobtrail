@@ -27,7 +27,8 @@ public class ListApplicationsService {
                         application.getJobDescription(),
                         application.getStatus(),
                         application.getAppliedAt(),
-                        application.getCreatedAt()))
+                        application.getCreatedAt(),
+                        List.of()))
                 .toList();
     }
 }
