@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { getCv } from '../../api/cv'
 import { errorMessage } from '../../api/errors'
+import { analyseJob } from '../../api/jobAnalysis'
+import type { JobAnalysis } from '../../api/jobAnalysis'
 import { analyseMatch, getMatch } from '../../api/matches'
 import type { CvMatch } from '../../api/matches'
 import type { StoredCv } from '../../types/cv'
@@ -84,33 +86,37 @@ function BulletList({ items }: { items: string[] }) {
   )
 }
 
-function Analysis() {
+const SENIORITY_LABEL: Record<NonNullable<JobAnalysis['seniority']>, string> = {
+  JUNIOR: 'Junior',
+  MID: 'Mid-level',
+  SENIOR: 'Senior',
+  LEAD: 'Lead',
+}
+
+function Analysis({ analysis }: { analysis: JobAnalysis }) {
+  const sections = [
+    { title: 'Key requirements', items: analysis.requiredSkills ?? [] },
+    { title: 'Responsibilities', items: analysis.responsibilities ?? [] },
+    { title: 'Nice to have', items: analysis.niceToHaveSkills ?? [] },
+    { title: 'Worth noting', items: analysis.redFlags ?? [] },
+  ]
+
   return (
     <div className="flex flex-col gap-4 text-sm leading-[22px]">
-      <p>
-        Mid-to-senior frontend role building the operator dashboard for a fleet of warehouse robots.
-        Small team, high ownership, lots of real-time data.
-      </p>
-      <div className="flex flex-col gap-2">
-        <SubHeading>Key requirements</SubHeading>
-        <BulletList
-          items={[
-            '4+ years with React and TypeScript',
-            'Real-time data over WebSockets',
-            '3D visualisation in the browser (Three.js / WebGL)',
-            'Close work with hardware and design teams',
-          ]}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <SubHeading>Worth noting</SubHeading>
-        <BulletList
-          items={[
-            'Hybrid, 2 office days per week',
-            'No salary range in the ad — ask in the first call',
-          ]}
-        />
-      </div>
+      {analysis.seniority && (
+        <p className="text-[13px] leading-[18px] text-ink-muted">
+          Seniority: {SENIORITY_LABEL[analysis.seniority]}
+        </p>
+      )}
+      <p>{analysis.summary}</p>
+      {sections
+        .filter((section) => section.items.length > 0)
+        .map((section) => (
+          <div key={section.title} className="flex flex-col gap-2">
+            <SubHeading>{section.title}</SubHeading>
+            <BulletList items={section.items} />
+          </div>
+        ))}
     </div>
   )
 }
@@ -219,11 +225,6 @@ function Questions() {
   )
 }
 
-const RESULT: Record<Exclude<BlockKey, 'skills'>, () => ReactNode> = {
-  analysis: () => <Analysis />,
-  questions: () => <Questions />,
-}
-
 interface AiAssistantProps {
   applicationId: string
   hasDescription: boolean
@@ -240,6 +241,8 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
   const [cv, setCv] = useState<StoredCv | null | undefined>(undefined)
   const [match, setMatch] = useState<CvMatch | null>(null)
   const [skillsError, setSkillsError] = useState('')
+  const [analysis, setAnalysis] = useState<JobAnalysis | null>(null)
+  const [analysisError, setAnalysisError] = useState('')
 
   useEffect(() => {
     let ignore = false
@@ -274,6 +277,19 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
     }
   }
 
+  async function generateAnalysis() {
+    setStates((s) => ({ ...s, analysis: 'loading' }))
+    try {
+      setAnalysis(await analyseJob(applicationId))
+      setStates((s) => ({ ...s, analysis: 'done' }))
+    } catch (e) {
+      setAnalysisError(
+        errorMessage(e, "Couldn't generate this right now. Check your connection and try again."),
+      )
+      setStates((s) => ({ ...s, analysis: 'error' }))
+    }
+  }
+
   useEffect(() => {
     const pending = timers.current
     return () => pending.forEach(clearTimeout)
@@ -282,6 +298,10 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
   function generate(key: BlockKey) {
     if (key === 'skills') {
       if (cv) generateMatch(cv.id)
+      return
+    }
+    if (key === 'analysis') {
+      generateAnalysis()
       return
     }
     setStates((s) => ({ ...s, [key]: 'loading' }))
@@ -309,7 +329,7 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
       {BLOCKS.map((block) => {
         const isSkills = block.key === 'skills'
         const needsCv = isSkills && cv === null
-        const needsDescription = isSkills && !!cv && !hasDescription
+        const needsDescription = (isSkills && !!cv && !hasDescription) || (block.key === 'analysis' && !hasDescription)
         const state = states[block.key]
         const loading = state === 'loading'
 
@@ -329,7 +349,7 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
               </div>
               <button
                 type="button"
-                disabled={loading || (isSkills && (!cv || !hasDescription))}
+                disabled={loading || (isSkills && (!cv || !hasDescription)) || (block.key === 'analysis' && !hasDescription)}
                 onClick={() => generate(block.key)}
                 className={`inline-flex min-h-8 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border-control bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle max-md:min-h-11 ${focusRing}`}
               >
@@ -344,7 +364,9 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
                   {needsCv
                     ? 'Upload your CV first to see how it matches this job.'
                     : needsDescription
-                      ? 'Add the job description and save it to see how your CV matches.'
+                      ? isSkills
+                        ? 'Add the job description and save it to see how your CV matches.'
+                        : 'Add the job description and save it to analyse the job ad.'
                       : block.emptyText}
                   {needsCv && (
                     <>
@@ -389,15 +411,21 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
                   <span>
                     {isSkills
                       ? skillsError
-                      : "Couldn't generate this right now. Check your connection and try again."}
+                      : block.key === 'analysis'
+                        ? analysisError
+                        : "Couldn't generate this right now. Check your connection and try again."}
                   </span>
                 </div>
               )}
 
               {state === 'done' &&
-                (block.key !== 'skills'
-                  ? RESULT[block.key]()
-                  : match && cv && <Skills match={match} cvName={cv.originalName} />)}
+                (block.key === 'questions' ? (
+                  <Questions />
+                ) : block.key === 'analysis' ? (
+                  analysis && <Analysis analysis={analysis} />
+                ) : (
+                  match && cv && <Skills match={match} cvName={cv.originalName} />
+                ))}
             </div>
           </article>
         )
