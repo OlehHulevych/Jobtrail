@@ -8,6 +8,7 @@ import com.huleych.jobtrail.identity.domain.exceptions.RefreshTokenNotFoundExcep
 import com.huleych.jobtrail.identity.domain.exceptions.UserNotFoundByEmailException;
 import com.huleych.jobtrail.identity.domain.exceptions.UserNotFoundException;
 import com.huleych.jobtrail.insights.domain.exceptions.CvAnalysisFailedException;
+import com.huleych.jobtrail.insights.domain.exceptions.InterviewQuestionsFailedException;
 import com.huleych.jobtrail.insights.domain.exceptions.JobAnalysisFailedException;
 import com.huleych.jobtrail.tracking.domain.exceptions.ApplicationNotFoundException;
 import com.huleych.jobtrail.tracking.domain.exceptions.InvalidStatusTransitionException;
@@ -72,6 +73,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
     @ExceptionHandler(CvAnalysisFailedException.class)
     public ResponseEntity<String> handleCvAnalysisFailedException(CvAnalysisFailedException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ex.getMessage());
+    }
+    @ResponseStatus(HttpStatus.BAD_GATEWAY)
+    @ExceptionHandler(InterviewQuestionsFailedException.class)
+    public ResponseEntity<String> handleInterviewQuestionsFailedException(InterviewQuestionsFailedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ex.getMessage());
     }
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
