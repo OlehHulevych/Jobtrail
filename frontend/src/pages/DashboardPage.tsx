@@ -1,9 +1,31 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { sampleApplications } from '../data/sampleApplications'
+import { listApplications } from '../api/applications'
+import { errorMessage } from '../api/errors'
 import { STATUSES } from '../types/application'
+import type { Application } from '../types/application'
 
 export default function DashboardPage() {
-  const applications = sampleApplications
+  const [applications, setApplications] = useState<Application[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    listApplications()
+      .then((loaded) => {
+        if (!ignore) setApplications(loaded)
+      })
+      .catch((e) => {
+        if (!ignore) setError(errorMessage(e, "We couldn't load your applications. Please refresh the page."))
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const counts = STATUSES.map((status) => ({
     label: status,
@@ -28,7 +50,13 @@ export default function DashboardPage() {
         <p className="text-sm text-ink-muted">An overview of your job search.</p>
       </header>
 
-      <div className="flex max-w-260 flex-col gap-6">
+      {error && (
+        <div role="alert" className="rounded-md bg-danger-subtle p-4 text-sm text-danger-text">
+          {error}
+        </div>
+      )}
+
+      <div aria-busy={isLoading} className="flex max-w-260 flex-col gap-6">
         <dl className="grid grid-cols-4 gap-4 max-md:grid-cols-2">
           {stats.map((stat) => (
             <div
@@ -36,7 +64,7 @@ export default function DashboardPage() {
               className="flex flex-col-reverse gap-1 rounded-md border border-border bg-surface px-6 py-5"
             >
               <dt className="text-sm text-ink-muted">{stat.label}</dt>
-              <dd className="text-3xl font-semibold text-ink tabular-nums">{stat.value}</dd>
+              <dd className="text-3xl font-semibold text-ink tabular-nums">{isLoading ? '–' : stat.value}</dd>
             </div>
           ))}
         </dl>
@@ -51,11 +79,15 @@ export default function DashboardPage() {
               Applications by status
             </h2>
             <p className="text-[13px] leading-[18px] text-ink-muted">
-              {total > 0 ? `${total} applications in total` : 'No applications yet'}
+              {isLoading
+                ? 'Loading applications…'
+                : total > 0
+                  ? `${total} applications in total`
+                  : 'No applications yet'}
             </p>
           </div>
 
-          {total > 0 ? (
+          {isLoading || error ? null : total > 0 ? (
             <ul className="flex flex-col gap-3">
               {counts.map((bar) => (
                 <li
