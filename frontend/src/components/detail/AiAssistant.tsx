@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { getCv } from '../../api/cv'
 import { errorMessage } from '../../api/errors'
+import { generateInterviewQuestions } from '../../api/interviewQuestions'
+import type { InterviewQuestion } from '../../api/interviewQuestions'
 import { analyseJob } from '../../api/jobAnalysis'
 import type { JobAnalysis } from '../../api/jobAnalysis'
 import { analyseMatch, getMatch } from '../../api/matches'
@@ -208,19 +210,21 @@ function Skills({ match, cvName }: { match: CvMatch; cvName: string }) {
   )
 }
 
-function Questions() {
+const CATEGORY_LABEL: Record<InterviewQuestion['category'], string> = {
+  TECHNICAL: 'Technical',
+  EXPERIENCE: 'Experience',
+  GENERAL: 'General',
+}
+
+function Questions({ questions }: { questions: InterviewQuestion[] }) {
   return (
     <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm leading-[22px]">
-      <li>How would you render a live stream of robot positions without dropping frames?</li>
-      <li>How do you structure state in a large React and TypeScript app?</li>
-      <li>How would you test a component that depends on WebSocket data?</li>
-      <li>Tell us about a feature you shipped with incomplete requirements.</li>
-      <li>
-        What's your experience with 3D rendering in the browser?{' '}
-        <span className="text-ink-muted">
-          — not in your CV; prepare an honest answer.
-        </span>
-      </li>
+      {questions.map((item, i) => (
+        <li key={i}>
+          {item.question}{' '}
+          <span className="text-ink-muted">— {CATEGORY_LABEL[item.category]}</span>
+        </li>
+      ))}
     </ol>
   )
 }
@@ -236,13 +240,14 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
     skills: 'empty',
     questions: 'empty',
   })
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   // undefined while loading, null when there is no CV.
   const [cv, setCv] = useState<StoredCv | null | undefined>(undefined)
   const [match, setMatch] = useState<CvMatch | null>(null)
   const [skillsError, setSkillsError] = useState('')
   const [analysis, setAnalysis] = useState<JobAnalysis | null>(null)
   const [analysisError, setAnalysisError] = useState('')
+  const [questions, setQuestions] = useState<InterviewQuestion[]>([])
+  const [questionsError, setQuestionsError] = useState('')
 
   useEffect(() => {
     let ignore = false
@@ -290,22 +295,26 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
     }
   }
 
-  useEffect(() => {
-    const pending = timers.current
-    return () => pending.forEach(clearTimeout)
-  }, [])
+  async function generateQuestions() {
+    setStates((s) => ({ ...s, questions: 'loading' }))
+    try {
+      setQuestions(await generateInterviewQuestions(applicationId))
+      setStates((s) => ({ ...s, questions: 'done' }))
+    } catch (e) {
+      setQuestionsError(
+        errorMessage(e, "Couldn't generate this right now. Check your connection and try again."),
+      )
+      setStates((s) => ({ ...s, questions: 'error' }))
+    }
+  }
 
   function generate(key: BlockKey) {
     if (key === 'skills') {
       if (cv) generateMatch(cv.id)
       return
     }
-    if (key === 'analysis') {
-      generateAnalysis()
-      return
-    }
-    setStates((s) => ({ ...s, [key]: 'loading' }))
-    timers.current.push(setTimeout(() => setStates((s) => ({ ...s, [key]: 'done' })), 1600))
+    if (key === 'analysis') generateAnalysis()
+    else generateQuestions()
   }
 
   return (
@@ -329,7 +338,7 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
       {BLOCKS.map((block) => {
         const isSkills = block.key === 'skills'
         const needsCv = isSkills && cv === null
-        const needsDescription = (isSkills && !!cv && !hasDescription) || (block.key === 'analysis' && !hasDescription)
+        const needsDescription = (isSkills && !!cv && !hasDescription) || (block.key !== 'skills' && !hasDescription)
         const state = states[block.key]
         const loading = state === 'loading'
 
@@ -349,7 +358,7 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
               </div>
               <button
                 type="button"
-                disabled={loading || (isSkills && (!cv || !hasDescription)) || (block.key === 'analysis' && !hasDescription)}
+                disabled={loading || (isSkills && (!cv || !hasDescription)) || (block.key !== 'skills' && !hasDescription)}
                 onClick={() => generate(block.key)}
                 className={`inline-flex min-h-8 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-border-control bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-subtle max-md:min-h-11 ${focusRing}`}
               >
@@ -366,7 +375,7 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
                     : needsDescription
                       ? isSkills
                         ? 'Add the job description and save it to see how your CV matches.'
-                        : 'Add the job description and save it to analyse the job ad.'
+                        : 'Add the job description and save it to generate this.'
                       : block.emptyText}
                   {needsCv && (
                     <>
@@ -413,14 +422,14 @@ export default function AiAssistant({ applicationId, hasDescription }: AiAssista
                       ? skillsError
                       : block.key === 'analysis'
                         ? analysisError
-                        : "Couldn't generate this right now. Check your connection and try again."}
+                        : questionsError}
                   </span>
                 </div>
               )}
 
               {state === 'done' &&
                 (block.key === 'questions' ? (
-                  <Questions />
+                  <Questions questions={questions} />
                 ) : block.key === 'analysis' ? (
                   analysis && <Analysis analysis={analysis} />
                 ) : (
