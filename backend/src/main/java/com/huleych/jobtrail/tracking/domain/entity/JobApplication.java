@@ -57,8 +57,8 @@ public class JobApplication extends BaseEntity {
         if(position==null || position.isBlank()) throw new IllegalArgumentException("position is required");
         this.position = position;
         this.company = company;
-        if(url!=null && !url.isBlank()) this.url = url;
-        if(jobDescription!=null && !jobDescription.isBlank())this.jobDescription = jobDescription;
+        if(url!=null) this.url = url.isBlank() ? null : url;
+        if(jobDescription!=null) this.jobDescription = jobDescription.isBlank() ? null : jobDescription;
     }
 
     public void moveTo(ApplicationStatus status){
